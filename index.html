@@ -1042,6 +1042,12 @@
     </div>
     <p style="font-size: 12.5px; color: #8a8a96; margin: 10px 0 18px 0; text-align: center;">Solicita el permiso de ubicación una sola vez al abrir la app.</p>
 
+    <div class="config-row">
+      <span>Registro automático de salida al verificar perfiles</span>
+      <label class="switch"><input type="checkbox" id="check-salida-auto"><span class="slider"></span></label>
+    </div>
+    <p style="font-size: 12.5px; color: #8a8a96; margin: 10px 0 18px 0; text-align: center;">Si está activo, al completar ambos perfiles y cumplirse el tiempo mínimo, registra la salida automáticamente o muestra la opción de salida.</p>
+
     <div style="padding: 16px 20px; background: var(--clay-base); border-radius: var(--clay-radius-sm); margin-bottom: 14px; border: 2px solid rgba(255, 255, 255, 0.75); box-shadow: var(--clay-shadow-in);">
       <label style="font-weight: 800; font-size: 14.5px; display: block; margin-bottom: 12px; color: #4a4a55;">Foto superior (arriba del título)</label>
       <div style="display: flex; justify-content: center; margin-bottom: 12px;">
@@ -1125,6 +1131,20 @@
       <label style="font-weight: 800; font-size: 14.5px; display: block; margin-bottom: 10px; color: #4a4a55;">Radio permitido (metros)</label>
       <input type="number" id="input-radio-metros" min="10" max="5000" step="10" value="100"
              style="width: 100%; padding: 14px; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 12px; font-size: 15px; margin-bottom: 0; background: var(--clay-surface); box-shadow: var(--clay-shadow-in); font-weight: 700;">
+    </div>
+
+    <div style="padding: 16px 20px; background: var(--clay-base); border-radius: var(--clay-radius-sm); margin-bottom: 10px; border: 2px solid rgba(255, 255, 255, 0.75); box-shadow: var(--clay-shadow-in);">
+      <label style="font-weight: 800; font-size: 14.5px; display: block; margin-bottom: 8px; color: #4a4a55;">Contraseña de seguridad</label>
+      <p id="config-pass-estado" style="font-size: 12px; color: #8a8a96; margin: 0 0 12px 0; text-align: left; font-weight: 700;">Aún no hay contraseña configurada. La primera vez que entras a Configuraciones no se solicita; al guardar una aquí se pedirá para configurar, eliminar o registrar.</p>
+      <div style="position: relative; width: 100%; margin-bottom: 10px;">
+        <input type="password" id="config-nueva-password" placeholder="Nueva contraseña" autocomplete="new-password" style="width: 100%; max-width: none; padding: 12px 44px 12px 14px; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 12px; font-size: 14px; margin-bottom: 0; background: var(--clay-surface); box-shadow: var(--clay-shadow-in); font-weight: 600;">
+        <button type="button" onclick="togglePasswordVisibility('config-nueva-password', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 18px; color: #8a8a96;">👁️</button>
+      </div>
+      <div style="position: relative; width: 100%; margin-bottom: 12px;">
+        <input type="password" id="config-confirmar-password" placeholder="Confirmar nueva contraseña" autocomplete="new-password" style="width: 100%; max-width: none; padding: 12px 44px 12px 14px; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 12px; font-size: 14px; margin-bottom: 0; background: var(--clay-surface); box-shadow: var(--clay-shadow-in); font-weight: 600;">
+        <button type="button" onclick="togglePasswordVisibility('config-confirmar-password', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 18px; color: #8a8a96;">👁️</button>
+      </div>
+      <button type="button" id="btn-actualizar-password-cfg" style="width: 100%; padding: 12px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.9); background: linear-gradient(145deg, #1a85f0, #0062cc); color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; box-shadow: 4px 4px 10px rgba(0, 113, 227, 0.25), -4px -4px 10px rgba(255, 255, 255, 0.9);">Guardar / Cambiar contraseña</button>
     </div>
 
     <div class="modal-btn-group" style="flex-wrap: wrap; margin-top: 26px;">
@@ -1678,11 +1698,13 @@
 
       const autoCam = !!document.getElementById("check-camara-auto")?.checked;
       const autoUbi = !!document.getElementById("check-ubicacion-auto")?.checked;
+      const autoSal = document.getElementById("check-salida-auto") ? !!document.getElementById("check-salida-auto").checked : !!AUTO_SALIDA;
+      AUTO_SALIDA = autoSal;
 
       (async () => {
         try {
           const row = {
-            id: 1, auto_camara: autoCam, auto_ubicacion: autoUbi, horas_minimas: HORAS_REQUERIDAS,
+            id: 1, auto_camara: autoCam, auto_ubicacion: autoUbi, auto_salida: autoSal, horas_minimas: HORAS_REQUERIDAS,
             radio_metros: radio, oficina_lat: lat, oficina_lon: lng, updated_at: new Date().toISOString()
           };
           row.header_logo = HEADER_LOGO_SRC || null;
@@ -1696,9 +1718,9 @@
           const { error } = await sb.from("configuraciones").upsert(row, { onConflict: "id" });
           if (error) {
             const msg = String(error.message || "").toLowerCase();
-            if (msg.includes("column") || msg.includes("header_logo") || msg.includes("intro_logo") || msg.includes("app_name") || msg.includes("schema")) {
-              console.warn("Algunas columnas nuevas no existen en Supabase. Guardando sin imágenes ni nombre. Error:", error);
-              const { header_logo, header_logo_width, header_logo_height, intro_logo, intro_logo_width, intro_logo_height, app_name, ...rowSinImg } = row;
+            if (msg.includes("column") || msg.includes("header_logo") || msg.includes("intro_logo") || msg.includes("app_name") || msg.includes("auto_salida") || msg.includes("schema")) {
+              console.warn("Algunas columnas nuevas no existen en Supabase. Guardando sin columnas opcionales. Error:", error);
+              const { header_logo, header_logo_width, header_logo_height, intro_logo, intro_logo_width, intro_logo_height, app_name, auto_salida, ...rowSinImg } = row;
               const { error: err2 } = await sb.from("configuraciones").upsert(rowSinImg, { onConflict: "id" });
               if (err2) throw err2;
               window.mostrarToast("Configuración guardada (nota: agrega las columnas header_logo*, intro_logo* y app_name en Supabase para persistir).", "info", 8000);
@@ -1848,6 +1870,48 @@
       inpNombre._bioSyncBound = true;
     }
 
+    const btnActPass = document.getElementById("btn-actualizar-password-cfg");
+    if (btnActPass && !btnActPass._bioSyncBound) {
+      btnActPass.addEventListener("click", async (e) => {
+        e.preventDefault();
+        const nEl = document.getElementById("config-nueva-password");
+        const cEl = document.getElementById("config-confirmar-password");
+        if (nEl) nEl.classList.remove("campo-invalido");
+        if (cEl) cEl.classList.remove("campo-invalido");
+
+        const nueva = String(nEl?.value ?? "");
+        const conf = String(cEl?.value ?? "");
+
+        if (!nueva.trim()) {
+          if (nEl) nEl.classList.add("campo-invalido");
+          window.mostrarToast("Escribe una contraseña para guardarla.", "error", 4000);
+          return;
+        }
+        if (nueva.trim().length < 4) {
+          if (nEl) nEl.classList.add("campo-invalido");
+          window.mostrarToast("La contraseña debe tener al menos 4 caracteres.", "error", 4000);
+          return;
+        }
+        if (nueva !== conf) {
+          if (cEl) cEl.classList.add("campo-invalido");
+          window.mostrarToast("Las contraseñas no coinciden.", "error", 4000);
+          return;
+        }
+
+        try {
+          await persistirPasswordEnDB(nueva.trim());
+          PASSWORD_ADMIN = nueva.trim();
+          passwordConfigurada = true;
+          limpiarInputsPasswordConfig();
+          actualizarEstadoPasswordUI();
+          window.mostrarToast("Contraseña guardada correctamente.", "ok", 4000);
+        } catch (err) {
+          window.mostrarToast("Error al guardar contraseña: " + (err.message || err), "error", 6000);
+        }
+      });
+      btnActPass._bioSyncBound = true;
+    }
+
     // NUEVO: Botón "Restablecer filtros" en Registro de Asistencias
     const btnRestablecer = document.getElementById("btnRestablecerFiltros");
     if (btnRestablecer && !btnRestablecer._bioSyncBound) {
@@ -1868,18 +1932,48 @@
   let OFICINA_LAT = 20.971006;
   let OFICINA_LON = -89.612914;
   const VALIDAR_UBICACION = true;
-  const PASSWORD_ADMIN = "ControlInterno2026";
+  let PASSWORD_ADMIN = "";
+  let passwordConfigurada = false;
   const HORAS_SIN_REGISTRO = 8;
 
   let HORAS_REQUERIDAS = 5;
   let RADIO_METROS = 100;
   let AUTO_CAMARA = true;
   let AUTO_UBICACION = true;
+  let AUTO_SALIDA = true;
 
   let labeledDescriptors = [];
   let cacheRegistrosCompletos = [];
   let listo = false;
   let rostroActual = null;
+  let livenessPorEmpleado = {};
+  const YAW_LEFT_THRESHOLD = 0.43;
+  const YAW_RIGHT_THRESHOLD = 0.57;
+
+  function calcularYawRatio(landmarks) {
+    if (!landmarks || !landmarks.positions || landmarks.positions.length < 17) return 0.5;
+    const pts = landmarks.positions;
+    const leftEdge = pts[0];
+    const rightEdge = pts[16];
+    const noseTip = pts[30];
+    if (!leftEdge || !rightEdge || !noseTip) return 0.5;
+    const distLeft = Math.hypot(noseTip.x - leftEdge.x, noseTip.y - leftEdge.y);
+    const distRight = Math.hypot(rightEdge.x - noseTip.x, rightEdge.y - noseTip.y);
+    const total = distLeft + distRight || 1;
+    return distLeft / total;
+  }
+
+  function obtenerEstadoLiveness(empId) {
+    const key = String(empId);
+    if (!livenessPorEmpleado[key]) {
+      livenessPorEmpleado[key] = { left: false, right: false, verified: false };
+    }
+    return livenessPorEmpleado[key];
+  }
+
+  function limpiarEstadoLiveness() {
+    livenessPorEmpleado = {};
+  }
   let guardando = false;
   let accionPendienteAdmin = null;
 
@@ -1928,12 +2022,110 @@
   window.abrirMenuAdmin = function() {
     adminMenu.classList.add("show");
   }
+  function tienePasswordConfigurada() {
+    return typeof PASSWORD_ADMIN === "string" && PASSWORD_ADMIN.length > 0;
+  }
+
+  function actualizarEstadoPasswordUI() {
+    const el = document.getElementById("config-pass-estado");
+    if (!el) return;
+    if (tienePasswordConfigurada()) {
+      el.textContent = "Contraseña configurada. Se solicitará para configurar, eliminar o registrar.";
+      el.style.color = "#1a7f37";
+    } else {
+      el.textContent = "Sin contraseña configurada. Puedes entrar a Configuraciones sin contraseña hasta establecer una aquí.";
+      el.style.color = "#8a8a96";
+    }
+  }
+
+  function limpiarInputsPasswordConfig() {
+    const nEl = document.getElementById("config-nueva-password");
+    const cEl = document.getElementById("config-confirmar-password");
+    if (nEl) { nEl.value = ""; nEl.classList.remove("campo-invalido"); }
+    if (cEl) { cEl.value = ""; cEl.classList.remove("campo-invalido"); }
+  }
+
+  async function persistirPasswordEnDB(nuevaPass) {
+    const row = {
+      id: 1,
+      password_acceso: nuevaPass || null,
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await sb.from("configuraciones").upsert(row, { onConflict: "id" });
+    if (error) {
+      const msg = String(error.message || "").toLowerCase();
+      if (msg.includes("column") || msg.includes("password_acceso") || msg.includes("schema")) {
+        throw new Error("Falta la columna password_acceso en la tabla configuraciones de Supabase.");
+      }
+      throw error;
+    }
+  }
+
+  function abrirModalConfiguracionesDirecto() {
+    checkCamaraAuto.checked = !!AUTO_CAMARA;
+    document.getElementById("check-ubicacion-auto").checked = !!AUTO_UBICACION;
+    const chkSalida = document.getElementById("check-salida-auto");
+    if (chkSalida) chkSalida.checked = !!AUTO_SALIDA;
+    const totalMinutos = Math.round(HORAS_REQUERIDAS * 60);
+    document.getElementById("input-horas-minimas").value = Math.floor(totalMinutos / 60);
+    document.getElementById("input-minutos-minimos").value = totalMinutos % 60;
+    document.getElementById("input-radio-metros").value = RADIO_METROS || 100;
+    document.getElementById("input-oficina-lat").value = Number.isFinite(OFICINA_LAT) ? OFICINA_LAT : 20.971006;
+    document.getElementById("input-oficina-lng").value = Number.isFinite(OFICINA_LON) ? OFICINA_LON : -89.612914;
+    ["input-horas-minimas","input-minutos-minimos","input-radio-metros","input-oficina-lat","input-oficina-lng"]
+      .forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("campo-invalido"); });
+
+    const inpNombre = document.getElementById("config-app-name");
+    if (inpNombre) {
+      inpNombre.value = (APP_NAME || "").trim();
+      inpNombre.classList.remove("campo-invalido");
+    }
+    appNameNuevo = null;
+
+    headerLogoNueva = null;
+    headerLogoEliminada = false;
+    document.getElementById("config-header-logo-file").value = "";
+    document.getElementById("config-header-logo-width").value = HEADER_LOGO_WIDTH || 120;
+    document.getElementById("config-header-logo-height").value = HEADER_LOGO_HEIGHT || 120;
+    ["config-header-logo-width","config-header-logo-height"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("campo-invalido"); });
+    pintarPreviewHeaderLogoEnModal();
+
+    introLogoNueva = null;
+    introLogoEliminada = false;
+    document.getElementById("config-intro-logo-file").value = "";
+    document.getElementById("config-intro-logo-width").value = INTRO_LOGO_WIDTH || 200;
+    document.getElementById("config-intro-logo-height").value = INTRO_LOGO_HEIGHT || 0;
+    ["config-intro-logo-width","config-intro-logo-height"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("campo-invalido"); });
+    pintarPreviewIntroLogoEnModal();
+
+    limpiarInputsPasswordConfig();
+    actualizarEstadoPasswordUI();
+    abrirModal('modal-configuraciones');
+  }
+
+  function ejecutarAccionAdminAutorizada(accion) {
+    if (accion === "registro") {
+      document.getElementById("tab-btn-empleados").style.display = "block";
+      document.getElementById("tab-btn-empleados").click();
+      if (streamGlobal) { videoRegistro.srcObject = streamGlobal; videoScanner.srcObject = null; }
+    } else if (accion === "config") {
+      abrirModalConfiguracionesDirecto();
+    }
+  }
+
   window.pedirPass = function(accion) {
     adminMenu.classList.remove("show");
+    if (accion === "config" && !tienePasswordConfigurada()) {
+      accionPendienteAdmin = null;
+      ejecutarAccionAdminAutorizada("config");
+      return;
+    }
     accionPendienteAdmin = accion;
     if (accion === "registro") {
       document.getElementById("titulo-modal-pass").textContent = "Registro de Colaborador";
-      document.getElementById("desc-modal-pass").textContent = "Ingresa la contraseña para acceder al registro.";
+      document.getElementById("desc-modal-pass").textContent = tienePasswordConfigurada()
+        ? "Ingresa la contraseña para acceder al registro."
+        : "Aún no hay contraseña configurada. Entra a Configuraciones para establecer una.";
     } else {
       document.getElementById("titulo-modal-pass").textContent = "Configuraciones";
       document.getElementById("desc-modal-pass").textContent = "Ingresa la contraseña para acceder a configuraciones.";
@@ -2063,50 +2255,16 @@
   window.validarPasswordAdmin = function() {
     const input = document.getElementById("input-password");
     const val = input.value;
+    if (!tienePasswordConfigurada()) {
+      alert("No hay una contraseña configurada todavía. Entra a Configuraciones para establecerla.");
+      input.value = "";
+      return;
+    }
     if (val === PASSWORD_ADMIN) {
       cerrarModal('modal-password');
-      if (accionPendienteAdmin === "registro") {
-        document.getElementById("tab-btn-empleados").style.display = "block";
-        document.getElementById("tab-btn-empleados").click();
-        if (streamGlobal) { videoRegistro.srcObject = streamGlobal; videoScanner.srcObject = null; }
-      } else if (accionPendienteAdmin === "config") {
-        checkCamaraAuto.checked = !!AUTO_CAMARA;
-        document.getElementById("check-ubicacion-auto").checked = !!AUTO_UBICACION;
-        const totalMinutos = Math.round(HORAS_REQUERIDAS * 60);
-        document.getElementById("input-horas-minimas").value = Math.floor(totalMinutos / 60);
-        document.getElementById("input-minutos-minimos").value = totalMinutos % 60;
-        document.getElementById("input-radio-metros").value = RADIO_METROS || 100;
-        document.getElementById("input-oficina-lat").value = Number.isFinite(OFICINA_LAT) ? OFICINA_LAT : 20.971006;
-        document.getElementById("input-oficina-lng").value = Number.isFinite(OFICINA_LON) ? OFICINA_LON : -89.612914;
-        ["input-horas-minimas","input-minutos-minimos","input-radio-metros","input-oficina-lat","input-oficina-lng"]
-          .forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("campo-invalido"); });
-
-        const inpNombre = document.getElementById("config-app-name");
-        if (inpNombre) {
-          inpNombre.value = (APP_NAME || "").trim();
-          inpNombre.classList.remove("campo-invalido");
-        }
-        appNameNuevo = null;
-
-        headerLogoNueva = null;
-        headerLogoEliminada = false;
-        document.getElementById("config-header-logo-file").value = "";
-        document.getElementById("config-header-logo-width").value = HEADER_LOGO_WIDTH || 120;
-        document.getElementById("config-header-logo-height").value = HEADER_LOGO_HEIGHT || 120;
-        ["config-header-logo-width","config-header-logo-height"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("campo-invalido"); });
-        pintarPreviewHeaderLogoEnModal();
-
-        introLogoNueva = null;
-        introLogoEliminada = false;
-        document.getElementById("config-intro-logo-file").value = "";
-        document.getElementById("config-intro-logo-width").value = INTRO_LOGO_WIDTH || 200;
-        document.getElementById("config-intro-logo-height").value = INTRO_LOGO_HEIGHT || 0;
-        ["config-intro-logo-width","config-intro-logo-height"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("campo-invalido"); });
-        pintarPreviewIntroLogoEnModal();
-
-        abrirModal('modal-configuraciones');
-      }
+      const accion = accionPendienteAdmin;
       accionPendienteAdmin = null;
+      if (accion) ejecutarAccionAdminAutorizada(accion);
     } else {
       alert("Contraseña incorrecta.");
       input.value = "";
@@ -2156,6 +2314,7 @@
         if (!Number.isFinite(OFICINA_LON)) OFICINA_LON = -89.612914;
         AUTO_CAMARA = data.auto_camara !== false;
         AUTO_UBICACION = data.auto_ubicacion !== false;
+        if (typeof data.auto_salida === "boolean") AUTO_SALIDA = data.auto_salida;
 
         APP_NAME = (data.app_name != null) ? String(data.app_name) : "";
 
@@ -2172,9 +2331,16 @@
         if (Number.isFinite(iw) && iw >= 40 && iw <= 800) INTRO_LOGO_WIDTH = iw;
         if (Number.isFinite(ih) && ih >= 0 && ih <= 800) INTRO_LOGO_HEIGHT = ih;
 
+        PASSWORD_ADMIN = (data.password_acceso != null) ? String(data.password_acceso) : "";
+        passwordConfigurada = tienePasswordConfigurada();
+        actualizarEstadoPasswordUI();
+
         aplicarNombreApp();
         aplicarIntroLogo();
       } else {
+        PASSWORD_ADMIN = "";
+        passwordConfigurada = false;
+        actualizarEstadoPasswordUI();
         APP_NAME = "";
         INTRO_LOGO_SRC = null;
         aplicarNombreApp();
@@ -2641,6 +2807,10 @@
   }
 
   function solicitarEditarRegistro(payloadEncoded) {
+    if (!tienePasswordConfigurada()) {
+      alert("Configura primero una contraseña en Configuraciones para proteger esta acción.", "error");
+      return;
+    }
     abrirModal("modal-password-accion");
     document.getElementById("btn-modal-password-accion").onclick = () => {
       const input = document.getElementById("input-password-accion");
@@ -2932,6 +3102,10 @@
   let streamEditEmp = null;
 
   window.editarEmpleado = function(id) {
+    if (!tienePasswordConfigurada()) {
+      alert("Configura primero una contraseña en Configuraciones para proteger esta acción.", "error");
+      return;
+    }
     abrirModal('modal-password-accion');
     document.getElementById('btn-modal-password-accion').onclick = () => {
       const input = document.getElementById("input-password-accion");
@@ -3067,6 +3241,10 @@
   });
 
   window.solicitarEliminarEmpleado = function(id) {
+    if (!tienePasswordConfigurada()) {
+      alert("Configura primero una contraseña en Configuraciones para proteger esta acción.", "error");
+      return;
+    }
     abrirModal('modal-confirmar-eliminar');
     document.getElementById('btn-modal-eliminar').onclick = () => {
       cerrarModal('modal-confirmar-eliminar');
@@ -3083,8 +3261,59 @@
     };
   };
 
+  async function ejecutarRegistroSalida(emp) {
+    if (!emp || guardando) return;
+    cerrarModal("modal-reconocimiento");
+    ultimaClaveAcciones = "";
+    guardando = true;
+    const empTemp = { ...emp };
+    try {
+      const fecha = hoyISO();
+      let registros = cacheRegistrosCompletos || [];
+      if (!registros.length) {
+        const { data, error } = await sb.from("registros").select("*");
+        if (error) throw error;
+        registros = (data || []).map(mapRegistroFromDB);
+      }
+      const delDia = registros.find(r => getRegEmployeeId(r) === empTemp.employeeId && (r.fecha === fecha || esMismoDiaLocal((r.entrada && r.entrada.hora) || r.hora, fecha)));
+      if (!delDia || !delDia.entrada) throw new Error("No hay entrada registrada hoy.");
+      if (delDia.salida) throw new Error("Ya registraste salida hoy.");
+      const diffHoras = (Date.now() - new Date(delDia.entrada.hora).getTime()) / 3600000;
+      if (diffHoras < HORAS_REQUERIDAS) {
+        const faltan = HORAS_REQUERIDAS - diffHoras;
+        const horas = Math.floor(faltan);
+        const minutos = Math.round((faltan - horas) * 60);
+        let msg = "Faltan ";
+        if (horas > 0) msg += `${horas} hora${horas !== 1 ? 's' : ''}`;
+        if (horas > 0 && minutos > 0) msg += " y ";
+        if (minutos > 0 || horas === 0) msg += `${minutos} minuto${minutos !== 1 ? 's' : ''}`;
+        msg += " para el registro de salida.";
+        throw new Error(msg);
+      }
+      const ubicacion = await validarUbicacion();
+      const foto = capturarFoto(videoScanner);
+      const horaISO = new Date().toISOString();
+      await registrarSalidaDB(empTemp, horaISO, foto, ubicacion);
+      await renderTablaRegistros();
+      mostrarToast(`Salida registrada para ${empTemp.name}`, "ok", 4000);
+    } catch (e) {
+      mostrarToast(e.message || String(e), "error", 5000);
+    } finally {
+      guardando = false;
+      ultimaClaveAcciones = "";
+      setTimeout(() => { if(rostroActual) btnSalida.disabled = false; }, 3000);
+    }
+  }
+
   async function evaluarAccionesReconocimiento(emp) {
     if (guardando) return;
+    const livCheck = obtenerEstadoLiveness(emp.employeeId);
+    if (!livCheck.verified) {
+      if (document.getElementById('modal-reconocimiento').classList.contains('show')) {
+        cerrarModal('modal-reconocimiento');
+      }
+      return;
+    }
     if (!document.getElementById('tab-escaner').classList.contains('active')) {
       const modalAbierto = document.getElementById('modal-reconocimiento').classList.contains('show');
       if (modalAbierto) cerrarModal('modal-reconocimiento');
@@ -3134,6 +3363,12 @@
     const btnRecSalida = document.getElementById("btn-rec-salida");
     btnRecEntrada.style.display = puedeEntrada ? "" : "none";
     btnRecSalida.style.display = puedeSalida ? "" : "none";
+
+    if (puedeSalida && AUTO_SALIDA && clave !== ultimaClaveAcciones) {
+      ultimaClaveAcciones = clave;
+      await ejecutarRegistroSalida(emp);
+      return;
+    }
 
     if (!modalAbierto && clave !== ultimaClaveAcciones) {
       ultimaClaveAcciones = clave;
@@ -3257,19 +3492,44 @@
               if (emp) {
                 const cambioEmpleado = !rostroActual || String(rostroActual.employeeId) !== String(emp.employeeId);
                 if (cambioEmpleado) {
+                  limpiarEstadoLiveness();
                   rostroActual = emp;
-                  videoScanner.style.borderColor = "var(--success)";
-                  userInfo.style.display = "block";
-                  userInfo.textContent = `✅ ${emp.name} (#${emp.employeeId})`;
-                  accionesAsistencia.style.display = "flex";
                   ultimaClaveAcciones = "";
                   ultimaEvaluacionModal = 0;
+                  if (document.getElementById('modal-reconocimiento').classList.contains('show')) {
+                    cerrarModal('modal-reconocimiento');
+                  }
                 }
-                btnEntrada.disabled = false;
-                btnSalida.disabled = false;
-                if (ahora - ultimaEvaluacionModal > 2500) {
-                  ultimaEvaluacionModal = ahora;
-                  evaluarAccionesReconocimiento(emp);
+
+                const liv = obtenerEstadoLiveness(emp.employeeId);
+                const yawRatio = calcularYawRatio(det.landmarks);
+                if (yawRatio <= YAW_LEFT_THRESHOLD) liv.left = true;
+                if (yawRatio >= YAW_RIGHT_THRESHOLD) liv.right = true;
+                if (liv.left && liv.right) liv.verified = true;
+
+                userInfo.style.display = "block";
+                if (!liv.verified) {
+                  videoScanner.style.borderColor = "var(--primary)";
+                  accionesAsistencia.style.display = "none";
+                  btnEntrada.disabled = true;
+                  btnSalida.disabled = true;
+                  if (!liv.left && !liv.right) {
+                    userInfo.textContent = `🔄 ${emp.name} (#${emp.employeeId}): gira levemente a ambos perfiles (izq. y der.)`;
+                  } else if (liv.left && !liv.right) {
+                    userInfo.textContent = `🔄 ${emp.name}: perfil izquierdo listo, falta perfil derecho`;
+                  } else {
+                    userInfo.textContent = `🔄 ${emp.name}: perfil derecho listo, falta perfil izquierdo`;
+                  }
+                } else {
+                  videoScanner.style.borderColor = "var(--success)";
+                  userInfo.textContent = `✅ ${emp.name} (#${emp.employeeId}) — Identidad verificada`;
+                  accionesAsistencia.style.display = "flex";
+                  btnEntrada.disabled = false;
+                  btnSalida.disabled = false;
+                  if (ahora - ultimaEvaluacionModal > 2500) {
+                    ultimaEvaluacionModal = ahora;
+                    evaluarAccionesReconocimiento(emp);
+                  }
                 }
               }
             }
@@ -3297,6 +3557,7 @@
   }
 
   function limpiarRostroScanner() {
+    limpiarEstadoLiveness();
     if (rostroActual) {
       rostroActual = null;
       ultimaClaveAcciones = "";
