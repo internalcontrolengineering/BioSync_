@@ -430,6 +430,10 @@
     color: #3d3d48;
     box-shadow: var(--clay-shadow-in);
   }
+  input[type="password"]::-ms-reveal,
+  input[type="password"]::-ms-clear {
+    display: none;
+  }
   input[type="text"]:focus,
   input[type="password"]:focus,
   input[type="number"]:focus {
@@ -2062,6 +2066,10 @@
   }
 
   function abrirModalConfiguracionesDirecto() {
+    if (document.getElementById('modal-reconocimiento')?.classList.contains('show')) {
+      cerrarModal('modal-reconocimiento');
+    }
+    ultimaClaveAcciones = "";
     checkCamaraAuto.checked = !!AUTO_CAMARA;
     document.getElementById("check-ubicacion-auto").checked = !!AUTO_UBICACION;
     const chkSalida = document.getElementById("check-salida-auto");
@@ -3314,7 +3322,8 @@
       }
       return;
     }
-    if (!document.getElementById('tab-escaner').classList.contains('active')) {
+    const configAbierto = document.getElementById('modal-configuraciones')?.classList.contains('show');
+    if (configAbierto || !document.getElementById('tab-escaner').classList.contains('active')) {
       const modalAbierto = document.getElementById('modal-reconocimiento').classList.contains('show');
       if (modalAbierto) cerrarModal('modal-reconocimiento');
       ultimaClaveAcciones = "";
@@ -3459,7 +3468,9 @@
       setTimeout(() => requestAnimationFrame(loopDeteccion), 300);
       return;
     }
-    if (!guardando) {
+    const modalConfigAbierto = document.getElementById('modal-configuraciones')?.classList.contains('show');
+    const modalPassAbierto = document.getElementById('modal-password')?.classList.contains('show');
+    if (!guardando && !modalConfigAbierto && !modalPassAbierto) {
       const ahora = Date.now();
       const deltaTime = ahora - ultimoFrameTime;
       ultimoFrameTime = ahora;
