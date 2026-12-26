@@ -1737,11 +1737,10 @@
         try {
           const minutosSalidaTotal = Math.round(HORAS_REQUERIDAS * 60);
           const minutosComidaTotal = Math.round(HORAS_COMIDA_REQUERIDAS * 60);
-          const row = {
+
+          // 1) Guardar PRIMERO solo los tiempos (escritura pequeña y confiable para sync)
+          const rowTiempos = {
             id: 1,
-            auto_camara: autoCam,
-            auto_ubicacion: autoUbi,
-            auto_salida: autoSal,
             horas_minimas: HORAS_REQUERIDAS,
             horas_minimas_comida: HORAS_COMIDA_REQUERIDAS,
             minutos_minimos_salida: minutosSalidaTotal,
@@ -1749,57 +1748,92 @@
             radio_metros: radio,
             oficina_lat: lat,
             oficina_lon: lng,
+            auto_camara: autoCam,
+            auto_ubicacion: autoUbi,
+            auto_salida: autoSal,
             updated_at: new Date().toISOString()
           };
-          row.header_logo = HEADER_LOGO_SRC || null;
-          row.header_logo_width = HEADER_LOGO_WIDTH;
-          row.header_logo_height = HEADER_LOGO_HEIGHT;
-          row.intro_logo = INTRO_LOGO_SRC || null;
-          row.intro_logo_width = INTRO_LOGO_WIDTH;
-          row.intro_logo_height = INTRO_LOGO_HEIGHT;
-          row.app_name = (APP_NAME || "").trim() || null;
-
-          const { error } = await sb.from("configuraciones").upsert(row, { onConflict: "id" });
-          if (error) {
-            const msg = String(error.message || "").toLowerCase();
-            if (msg.includes("column") || msg.includes("header_logo") || msg.includes("intro_logo") || msg.includes("app_name") || msg.includes("auto_salida") || msg.includes("horas_minimas_comida") || msg.includes("minutos_minimos") || msg.includes("schema")) {
-              console.warn("Algunas columnas nuevas no existen en Supabase. Guardando con campos esenciales. Error:", error);
-              // Nunca quitar tiempos: solo quitar columnas visuales opcionales
-              const {
-                header_logo, header_logo_width, header_logo_height,
-                intro_logo, intro_logo_width, intro_logo_height,
-                app_name, auto_salida,
-                ...rowEsencial
-              } = row;
-              const { error: err2 } = await sb.from("configuraciones").upsert(rowEsencial, { onConflict: "id" });
-              if (err2) {
-                // Último intento: solo tiempos + campos base antiguos
-                const rowMin = {
+          let { error: errTiempos } = await sb.from("configuraciones").upsert(rowTiempos, { onConflict: "id" });
+          if (errTiempos) {
+            const msgT = String(errTiempos.message || "").toLowerCase();
+            // Si faltan columnas nuevas de minutos/comida, guardar al menos horas_minimas (columna clásica)
+            if (msgT.includes("column") || msgT.includes("schema") || msgT.includes("minutos") || msgT.includes("comida") || msgT.includes("auto_salida")) {
+              const rowBasico = {
+                id: 1,
+                horas_minimas: HORAS_REQUERIDAS,
+                radio_metros: radio,
+                oficina_lat: lat,
+                oficina_lon: lng,
+                auto_camara: autoCam,
+                auto_ubicacion: autoUbi,
+                updated_at: new Date().toISOString()
+              };
+              // Intentar con comida si existe
+              rowBasico.horas_minimas_comida = HORAS_COMIDA_REQUERIDAS;
+              rowBasico.minutos_minimos_salida = minutosSalidaTotal;
+              rowBasico.minutos_minimos_comida = minutosComidaTotal;
+              const { error: errB } = await sb.from("configuraciones").upsert(rowBasico, { onConflict: "id" });
+              if (errB) {
+                // Último recurso: solo columnas seguras antiguas + codificar comida en horas_minimas si hiciera falta
+                const { error: errC } = await sb.from("configuraciones").upsert({
                   id: 1,
                   horas_minimas: HORAS_REQUERIDAS,
-                  horas_minimas_comida: HORAS_COMIDA_REQUERIDAS,
-                  minutos_minimos_salida: minutosSalidaTotal,
-                  minutos_minimos_comida: minutosComidaTotal,
                   radio_metros: radio,
                   oficina_lat: lat,
                   oficina_lon: lng,
-                  auto_camara: autoCam,
-                  auto_ubicacion: autoUbi,
                   updated_at: new Date().toISOString()
-                };
-                const { error: err3 } = await sb.from("configuraciones").upsert(rowMin, { onConflict: "id" });
-                if (err3) throw err3;
-                window.mostrarToast("Tiempos guardados. Ejecuta el SQL de columnas nuevas en Supabase para logos y demás.", "info", 7000);
-              } else {
-                window.mostrarToast("Configuración guardada (faltan algunas columnas opcionales en Supabase).", "info", 6000);
+                }, { onConflict: "id" });
+                if (errC) throw errC;
+                window.mostrarToast("Solo se guardó tiempo de salida. Ejecuta el SQL de columnas de comida en Supabase.", "error", 8000);
               }
             } else {
-              throw error;
+              throw errTiempos;
             }
           }
+
+          // 2) Verificar lectura desde la nube (confirma que otros dispositivos podrán verlo)
+          const { data: verificacion, error: errVer } = await sb.from("configuraciones").select("*").eq("id", 1).maybeSingle();
+          if (errVer) throw errVer;
+          if (verificacion) {
+            const minS = Number(verificacion.minutos_minimos_salida);
+            const minC = Number(verificacion.minutos_minimos_comida);
+            const hm = Number(verificacion.horas_minimas);
+            const hmc = Number(verificacion.horas_minimas_comida);
+            const okSalida = (Number.isFinite(minS) && minS === minutosSalidaTotal) ||
+              (Number.isFinite(hm) && Math.round(hm * 60) === minutosSalidaTotal);
+            const okComida = (Number.isFinite(minC) && minC === minutosComidaTotal) ||
+              (Number.isFinite(hmc) && Math.round(hmc * 60) === minutosComidaTotal);
+            if (!okSalida || !okComida) {
+              console.warn("Verificación de tiempos incompleta en nube:", verificacion);
+              if (!okComida) {
+                window.mostrarToast("El tiempo de comida no quedó en la nube. Ejecuta el SQL de columnas en Supabase.", "error", 8000);
+              }
+              if (!okSalida) {
+                window.mostrarToast("El tiempo de salida no quedó en la nube. Revisa permisos RLS de configuraciones.", "error", 8000);
+              }
+            }
+          }
+
+          // 3) Guardar el resto (logos, nombre, etc.) sin poner en riesgo los tiempos
+          const rowExtra = {
+            id: 1,
+            header_logo: HEADER_LOGO_SRC || null,
+            header_logo_width: HEADER_LOGO_WIDTH,
+            header_logo_height: HEADER_LOGO_HEIGHT,
+            intro_logo: INTRO_LOGO_SRC || null,
+            intro_logo_width: INTRO_LOGO_WIDTH,
+            intro_logo_height: INTRO_LOGO_HEIGHT,
+            app_name: (APP_NAME || "").trim() || null,
+            updated_at: new Date().toISOString()
+          };
+          const { error: errExtra } = await sb.from("configuraciones").upsert(rowExtra, { onConflict: "id" });
+          if (errExtra) {
+            console.warn("No se pudieron guardar logos/nombre (no afecta tiempos):", errExtra);
+          }
+
           limpiarClaseInvalida(idsCampos);
           cerrarModal('modal-configuraciones');
-          window.mostrarToast(`Configuración guardada · Salida: ${horas}h ${minutos}m · Comida: ${horasComida}h ${minutosComida}m · Radio: ${radio} m`, "ok", 4500);
+          window.mostrarToast(`Configuración guardada en la nube · Salida: ${horas}h ${minutos}m · Comida: ${horasComida}h ${minutosComida}m`, "ok", 4500);
         } catch (storageErr) {
           console.error("Error guardando config en Supabase:", storageErr);
           window.mostrarToast("Error al guardar en la nube: " + (storageErr.message || storageErr), "error", 7000);
@@ -2668,6 +2702,7 @@
         if (status === "SUBSCRIBED") {
           refrescarEmpleadosDesdeNube().catch(() => {});
           refrescarRegistrosDesdeNube().catch(() => {});
+          cargarConfiguraciones().catch(() => {});
         }
       });
 
@@ -2677,12 +2712,13 @@
       refrescarEmpleadosDesdeNube().catch(() => {});
       refrescarRegistrosDesdeNube().catch(() => {});
       cargarConfiguraciones().catch(() => {});
-    }, 12000);
+    }, 5000);
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         refrescarEmpleadosDesdeNube().catch(() => {});
         refrescarRegistrosDesdeNube().catch(() => {});
+        cargarConfiguraciones().catch(() => {});
       }
     });
   }
