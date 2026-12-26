@@ -1735,10 +1735,21 @@
 
       (async () => {
         try {
+          const minutosSalidaTotal = Math.round(HORAS_REQUERIDAS * 60);
+          const minutosComidaTotal = Math.round(HORAS_COMIDA_REQUERIDAS * 60);
           const row = {
-            id: 1, auto_camara: autoCam, auto_ubicacion: autoUbi, auto_salida: autoSal, horas_minimas: HORAS_REQUERIDAS,
+            id: 1,
+            auto_camara: autoCam,
+            auto_ubicacion: autoUbi,
+            auto_salida: autoSal,
+            horas_minimas: HORAS_REQUERIDAS,
             horas_minimas_comida: HORAS_COMIDA_REQUERIDAS,
-            radio_metros: radio, oficina_lat: lat, oficina_lon: lng, updated_at: new Date().toISOString()
+            minutos_minimos_salida: minutosSalidaTotal,
+            minutos_minimos_comida: minutosComidaTotal,
+            radio_metros: radio,
+            oficina_lat: lat,
+            oficina_lon: lng,
+            updated_at: new Date().toISOString()
           };
           row.header_logo = HEADER_LOGO_SRC || null;
           row.header_logo_width = HEADER_LOGO_WIDTH;
@@ -1751,12 +1762,37 @@
           const { error } = await sb.from("configuraciones").upsert(row, { onConflict: "id" });
           if (error) {
             const msg = String(error.message || "").toLowerCase();
-            if (msg.includes("column") || msg.includes("header_logo") || msg.includes("intro_logo") || msg.includes("app_name") || msg.includes("auto_salida") || msg.includes("horas_minimas_comida") || msg.includes("schema")) {
-              console.warn("Algunas columnas nuevas no existen en Supabase. Guardando sin columnas opcionales. Error:", error);
-              const { header_logo, header_logo_width, header_logo_height, intro_logo, intro_logo_width, intro_logo_height, app_name, auto_salida, horas_minimas_comida, ...rowSinImg } = row;
-              const { error: err2 } = await sb.from("configuraciones").upsert(rowSinImg, { onConflict: "id" });
-              if (err2) throw err2;
-              window.mostrarToast("Configuración guardada (nota: agrega las columnas header_logo*, intro_logo*, app_name y horas_minimas_comida en Supabase para persistir).", "info", 8000);
+            if (msg.includes("column") || msg.includes("header_logo") || msg.includes("intro_logo") || msg.includes("app_name") || msg.includes("auto_salida") || msg.includes("horas_minimas_comida") || msg.includes("minutos_minimos") || msg.includes("schema")) {
+              console.warn("Algunas columnas nuevas no existen en Supabase. Guardando con campos esenciales. Error:", error);
+              // Nunca quitar tiempos: solo quitar columnas visuales opcionales
+              const {
+                header_logo, header_logo_width, header_logo_height,
+                intro_logo, intro_logo_width, intro_logo_height,
+                app_name, auto_salida,
+                ...rowEsencial
+              } = row;
+              const { error: err2 } = await sb.from("configuraciones").upsert(rowEsencial, { onConflict: "id" });
+              if (err2) {
+                // Último intento: solo tiempos + campos base antiguos
+                const rowMin = {
+                  id: 1,
+                  horas_minimas: HORAS_REQUERIDAS,
+                  horas_minimas_comida: HORAS_COMIDA_REQUERIDAS,
+                  minutos_minimos_salida: minutosSalidaTotal,
+                  minutos_minimos_comida: minutosComidaTotal,
+                  radio_metros: radio,
+                  oficina_lat: lat,
+                  oficina_lon: lng,
+                  auto_camara: autoCam,
+                  auto_ubicacion: autoUbi,
+                  updated_at: new Date().toISOString()
+                };
+                const { error: err3 } = await sb.from("configuraciones").upsert(rowMin, { onConflict: "id" });
+                if (err3) throw err3;
+                window.mostrarToast("Tiempos guardados. Ejecuta el SQL de columnas nuevas en Supabase para logos y demás.", "info", 7000);
+              } else {
+                window.mostrarToast("Configuración guardada (faltan algunas columnas opcionales en Supabase).", "info", 6000);
+              }
             } else {
               throw error;
             }
@@ -2350,12 +2386,23 @@
       if (error) throw error;
       if (data) {
         {
-          const hm = Number(data.horas_minimas);
-          HORAS_REQUERIDAS = (Number.isFinite(hm) && hm > 0) ? hm : 5;
+          // Preferir minutos enteros (fiable). Fallback a horas decimales.
+          const minSalida = Number(data.minutos_minimos_salida);
+          if (Number.isFinite(minSalida) && minSalida > 0) {
+            HORAS_REQUERIDAS = minSalida / 60;
+          } else {
+            const hm = Number(data.horas_minimas);
+            HORAS_REQUERIDAS = (Number.isFinite(hm) && hm > 0) ? hm : 5;
+          }
         }
         {
-          const hmc = Number(data.horas_minimas_comida);
-          HORAS_COMIDA_REQUERIDAS = (Number.isFinite(hmc) && hmc > 0) ? hmc : 1;
+          const minComida = Number(data.minutos_minimos_comida);
+          if (Number.isFinite(minComida) && minComida > 0) {
+            HORAS_COMIDA_REQUERIDAS = minComida / 60;
+          } else {
+            const hmc = Number(data.horas_minimas_comida);
+            HORAS_COMIDA_REQUERIDAS = (Number.isFinite(hmc) && hmc > 0) ? hmc : 1;
+          }
         }
         RADIO_METROS = parseInt(data.radio_metros, 10) || 100;
         OFICINA_LAT = Number(data.oficina_lat);
