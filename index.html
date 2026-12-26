@@ -2349,8 +2349,14 @@
       const { data, error } = await sb.from("configuraciones").select("*").eq("id", 1).maybeSingle();
       if (error) throw error;
       if (data) {
-        HORAS_REQUERIDAS = Number(data.horas_minimas) || 5;
-        HORAS_COMIDA_REQUERIDAS = Number(data.horas_minimas_comida) || 1;
+        {
+          const hm = Number(data.horas_minimas);
+          HORAS_REQUERIDAS = (Number.isFinite(hm) && hm > 0) ? hm : 5;
+        }
+        {
+          const hmc = Number(data.horas_minimas_comida);
+          HORAS_COMIDA_REQUERIDAS = (Number.isFinite(hmc) && hmc > 0) ? hmc : 1;
+        }
         RADIO_METROS = parseInt(data.radio_metros, 10) || 100;
         OFICINA_LAT = Number(data.oficina_lat);
         if (!Number.isFinite(OFICINA_LAT)) OFICINA_LAT = 20.971006;
