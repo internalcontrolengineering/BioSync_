@@ -1333,6 +1333,58 @@
       <div id="edit-entrada-foto-preview" style="margin-top: 8px;"></div>
     </div>
 
+    <div id="edit-bloque-inicio-comida" style="display: none; margin-bottom: 22px; padding: 18px; background: #eef5ff; border-radius: var(--clay-radius-sm); border: 2px solid rgba(255, 255, 255, 0.85);">
+      <h4 style="margin: 0 0 14px 0; color: #0062cc; font-size: 15px; font-weight: 800;">Inicio de comida</h4>
+      <label style="font-size: 12.5px; font-weight: 700; color: #5a5a66;">Fecha y hora</label>
+      <input type="datetime-local" id="edit-inicio-comida-hora" style="width: 100%; padding: 14px; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 12px; margin: 8px 0 14px; font-size: 14px; background: var(--clay-surface); box-shadow: var(--clay-shadow-in); font-weight: 600;">
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 120px;">
+          <label style="font-size: 12.5px; font-weight: 700; color: #5a5a66;">Latitud</label>
+          <input type="number" step="any" id="edit-inicio-comida-lat" style="width: 100%; padding: 14px; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 12px; margin: 8px 0 14px; font-size: 14px; background: var(--clay-surface); box-shadow: var(--clay-shadow-in); font-weight: 600;">
+        </div>
+        <div style="flex: 1; min-width: 120px;">
+          <label style="font-size: 12.5px; font-weight: 700; color: #5a5a66;">Longitud</label>
+          <input type="number" step="any" id="edit-inicio-comida-lng" style="width: 100%; padding: 14px; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 12px; margin: 8px 0 14px; font-size: 14px; background: var(--clay-surface); box-shadow: var(--clay-shadow-in); font-weight: 600;">
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px;">
+        <div>
+          <label style="font-size: 12.5px; font-weight: 700; color: #5a5a66; display: block; margin-bottom: 6px;">Subir archivo</label>
+          <input type="file" id="edit-inicio-comida-foto" accept="image/*" style="width: 100%; margin: 0; font-size: 13px;">
+        </div>
+        <div>
+          <button type="button" class="action registro" style="width: 100%; padding: 12px; font-size: 13.5px;" onclick="abrirCapturaFotoRegistro('inicioComida')">📸 Tomar foto</button>
+        </div>
+      </div>
+      <div id="edit-inicio-comida-foto-preview" style="margin-top: 8px;"></div>
+    </div>
+
+    <div id="edit-bloque-fin-comida" style="display: none; margin-bottom: 22px; padding: 18px; background: #f0f0f5; border-radius: var(--clay-radius-sm); border: 2px solid rgba(255, 255, 255, 0.85);">
+      <h4 style="margin: 0 0 14px 0; color: #5a5a66; font-size: 15px; font-weight: 800;">Fin de comida</h4>
+      <label style="font-size: 12.5px; font-weight: 700; color: #5a5a66;">Fecha y hora</label>
+      <input type="datetime-local" id="edit-fin-comida-hora" style="width: 100%; padding: 14px; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 12px; margin: 8px 0 14px; font-size: 14px; background: var(--clay-surface); box-shadow: var(--clay-shadow-in); font-weight: 600;">
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 120px;">
+          <label style="font-size: 12.5px; font-weight: 700; color: #5a5a66;">Latitud</label>
+          <input type="number" step="any" id="edit-fin-comida-lat" style="width: 100%; padding: 14px; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 12px; margin: 8px 0 14px; font-size: 14px; background: var(--clay-surface); box-shadow: var(--clay-shadow-in); font-weight: 600;">
+        </div>
+        <div style="flex: 1; min-width: 120px;">
+          <label style="font-size: 12.5px; font-weight: 700; color: #5a5a66;">Longitud</label>
+          <input type="number" step="any" id="edit-fin-comida-lng" style="width: 100%; padding: 14px; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 12px; margin: 8px 0 14px; font-size: 14px; background: var(--clay-surface); box-shadow: var(--clay-shadow-in); font-weight: 600;">
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px;">
+        <div>
+          <label style="font-size: 12.5px; font-weight: 700; color: #5a5a66; display: block; margin-bottom: 6px;">Subir archivo</label>
+          <input type="file" id="edit-fin-comida-foto" accept="image/*" style="width: 100%; margin: 0; font-size: 13px;">
+        </div>
+        <div>
+          <button type="button" class="action secondary" style="width: 100%; padding: 12px; font-size: 13.5px;" onclick="abrirCapturaFotoRegistro('finComida')">📸 Tomar foto</button>
+        </div>
+      </div>
+      <div id="edit-fin-comida-foto-preview" style="margin-top: 8px;"></div>
+    </div>
+
     <div id="edit-bloque-salida" style="display: none; margin-bottom: 22px; padding: 18px; background: #fdecec; border-radius: var(--clay-radius-sm); border: 2px solid rgba(255, 255, 255, 0.85);">
       <h4 style="margin: 0 0 14px 0; color: #d32f2f; font-size: 15px; font-weight: 800;">Salida</h4>
       <label style="font-size: 12.5px; font-weight: 700; color: #5a5a66;">Fecha y hora</label>
@@ -2616,6 +2668,32 @@
       }
     }
 
+    if (reg.inicioComida !== undefined) {
+      if (reg.inicioComida && reg.inicioComida.hora) {
+        row.hora_inicio_comida = reg.inicioComida.hora;
+        row.foto_inicio_comida = reg.inicioComida.foto || null;
+        row.ubicacion_inicio_comida = reg.inicioComida.ubicacion || null;
+        if (!row.fecha) row.fecha = fechaLocalDeISO(reg.inicioComida.hora);
+      } else {
+        row.hora_inicio_comida = null;
+        row.foto_inicio_comida = null;
+        row.ubicacion_inicio_comida = null;
+      }
+    }
+
+    if (reg.finComida !== undefined) {
+      if (reg.finComida && reg.finComida.hora) {
+        row.hora_fin_comida = reg.finComida.hora;
+        row.foto_fin_comida = reg.finComida.foto || null;
+        row.ubicacion_fin_comida = reg.finComida.ubicacion || null;
+        if (!row.fecha) row.fecha = fechaLocalDeISO(reg.finComida.hora);
+      } else {
+        row.hora_fin_comida = null;
+        row.foto_fin_comida = null;
+        row.ubicacion_fin_comida = null;
+      }
+    }
+
     if (reg.salida !== undefined) {
       if (reg.salida && reg.salida.hora) {
         row.hora_salida = reg.salida.hora;
@@ -2747,6 +2825,8 @@
 
   let registroEditando = null;
   let fotoEntradaNueva = null;
+  let fotoInicioComidaNueva = null;
+  let fotoFinComidaNueva = null;
   let fotoSalidaNueva = null;
 
   async function renderTablaRegistros() {
@@ -3043,8 +3123,11 @@
       return;
     }
 
-    const entradaFull = data.entrada && data.entradaDbId ? { id: data.entradaDbId, ...data.entrada } : null;
-    const salidaFull = data.salida && data.salidaDbId ? { id: data.salidaDbId, ...data.salida } : null;
+    const dbId = data.dbId || data.entradaDbId || data.salidaDbId || null;
+    const entradaFull = data.entrada ? { id: dbId, ...data.entrada } : null;
+    const inicioComidaFull = data.inicioComida ? { id: dbId, ...data.inicioComida } : null;
+    const finComidaFull = data.finComida ? { id: dbId, ...data.finComida } : null;
+    const salidaFull = data.salida ? { id: dbId, ...data.salida } : null;
 
     registroEditando = {
       name: data.name,
@@ -3058,6 +3141,24 @@
         name: data.name,
         tipo: "ENTRADA"
       } : null,
+      inicioComida: inicioComidaFull ? {
+        dbId: inicioComidaFull.id,
+        hora: inicioComidaFull.hora,
+        ubicacion: inicioComidaFull.ubicacion || null,
+        foto: inicioComidaFull.foto || null,
+        employeeId: data.employeeId,
+        name: data.name,
+        tipo: "INICIO_COMIDA"
+      } : null,
+      finComida: finComidaFull ? {
+        dbId: finComidaFull.id,
+        hora: finComidaFull.hora,
+        ubicacion: finComidaFull.ubicacion || null,
+        foto: finComidaFull.foto || null,
+        employeeId: data.employeeId,
+        name: data.name,
+        tipo: "FIN_COMIDA"
+      } : null,
       salida: salidaFull ? {
         dbId: salidaFull.id,
         hora: salidaFull.hora,
@@ -3070,18 +3171,22 @@
     };
 
     fotoEntradaNueva = null;
+    fotoInicioComidaNueva = null;
+    fotoFinComidaNueva = null;
     fotoSalidaNueva = null;
 
     document.getElementById("edit-reg-subtitulo").textContent = `${data.name} (#${data.employeeId})`;
 
     const bloqueE = document.getElementById("edit-bloque-entrada");
+    const bloqueIC = document.getElementById("edit-bloque-inicio-comida");
+    const bloqueFC = document.getElementById("edit-bloque-fin-comida");
     const bloqueS = document.getElementById("edit-bloque-salida");
 
+    // Entrada
+    bloqueE.style.display = "block";
     if (registroEditando.entrada) {
-      bloqueE.style.display = "block";
       bloqueE.dataset.sinRegistro = "";
-      const h = isoToDatetimeLocal(registroEditando.entrada.hora) || String(registroEditando.entrada.hora || "").slice(0, 16);
-      document.getElementById("edit-entrada-hora").value = h;
+      document.getElementById("edit-entrada-hora").value = isoToDatetimeLocal(registroEditando.entrada.hora) || String(registroEditando.entrada.hora || "").slice(0, 16);
       document.getElementById("edit-entrada-lat").value = registroEditando.entrada.ubicacion ? registroEditando.entrada.ubicacion.lat : "";
       document.getElementById("edit-entrada-lng").value = registroEditando.entrada.ubicacion ? registroEditando.entrada.ubicacion.lng : "";
       document.getElementById("edit-entrada-foto").value = "";
@@ -3089,25 +3194,56 @@
         ? `<img src="${registroEditando.entrada.foto}" class="foto-clickable" style="height:80px;width:80px;border-radius:12px;object-fit:cover;" onclick="ampliarFoto(this.src)">`
         : "<span style='color:#8a8a96;font-size:13px;font-weight:600;'>Sin foto</span>";
     } else {
-      bloqueE.style.display = "block";
       bloqueE.dataset.sinRegistro = "1";
-      const entradaHoraEl = document.getElementById("edit-entrada-hora");
-      const entradaLatEl = document.getElementById("edit-entrada-lat");
-      const entradaLngEl = document.getElementById("edit-entrada-lng");
-      const entradaPreviewEl = document.getElementById("edit-entrada-foto-preview");
-      if (entradaHoraEl) entradaHoraEl.value = "";
-      if (entradaLatEl) entradaLatEl.value = "";
-      if (entradaLngEl) entradaLngEl.value = "";
-      if (entradaPreviewEl) {
-        entradaPreviewEl.innerHTML = "<span style='color:#8a8a96;font-size:13px;font-weight:700;'>Sin registro</span>";
-      }
+      document.getElementById("edit-entrada-hora").value = "";
+      document.getElementById("edit-entrada-lat").value = "";
+      document.getElementById("edit-entrada-lng").value = "";
+      document.getElementById("edit-entrada-foto-preview").innerHTML = "<span style='color:#8a8a96;font-size:13px;font-weight:700;'>Sin registro</span>";
     }
 
+    // Inicio comida
+    bloqueIC.style.display = "block";
+    if (registroEditando.inicioComida) {
+      bloqueIC.dataset.sinRegistro = "";
+      document.getElementById("edit-inicio-comida-hora").value = isoToDatetimeLocal(registroEditando.inicioComida.hora) || "";
+      document.getElementById("edit-inicio-comida-lat").value = registroEditando.inicioComida.ubicacion ? registroEditando.inicioComida.ubicacion.lat : "";
+      document.getElementById("edit-inicio-comida-lng").value = registroEditando.inicioComida.ubicacion ? registroEditando.inicioComida.ubicacion.lng : "";
+      document.getElementById("edit-inicio-comida-foto").value = "";
+      document.getElementById("edit-inicio-comida-foto-preview").innerHTML = registroEditando.inicioComida.foto
+        ? `<img src="${registroEditando.inicioComida.foto}" class="foto-clickable" style="height:80px;width:80px;border-radius:12px;object-fit:cover;" onclick="ampliarFoto(this.src)">`
+        : "<span style='color:#8a8a96;font-size:13px;font-weight:600;'>Sin foto</span>";
+    } else {
+      bloqueIC.dataset.sinRegistro = "1";
+      document.getElementById("edit-inicio-comida-hora").value = "";
+      document.getElementById("edit-inicio-comida-lat").value = "";
+      document.getElementById("edit-inicio-comida-lng").value = "";
+      document.getElementById("edit-inicio-comida-foto-preview").innerHTML = "<span style='color:#8a8a96;font-size:13px;font-weight:700;'>Sin registro</span>";
+    }
+
+    // Fin comida
+    bloqueFC.style.display = "block";
+    if (registroEditando.finComida) {
+      bloqueFC.dataset.sinRegistro = "";
+      document.getElementById("edit-fin-comida-hora").value = isoToDatetimeLocal(registroEditando.finComida.hora) || "";
+      document.getElementById("edit-fin-comida-lat").value = registroEditando.finComida.ubicacion ? registroEditando.finComida.ubicacion.lat : "";
+      document.getElementById("edit-fin-comida-lng").value = registroEditando.finComida.ubicacion ? registroEditando.finComida.ubicacion.lng : "";
+      document.getElementById("edit-fin-comida-foto").value = "";
+      document.getElementById("edit-fin-comida-foto-preview").innerHTML = registroEditando.finComida.foto
+        ? `<img src="${registroEditando.finComida.foto}" class="foto-clickable" style="height:80px;width:80px;border-radius:12px;object-fit:cover;" onclick="ampliarFoto(this.src)">`
+        : "<span style='color:#8a8a96;font-size:13px;font-weight:600;'>Sin foto</span>";
+    } else {
+      bloqueFC.dataset.sinRegistro = "1";
+      document.getElementById("edit-fin-comida-hora").value = "";
+      document.getElementById("edit-fin-comida-lat").value = "";
+      document.getElementById("edit-fin-comida-lng").value = "";
+      document.getElementById("edit-fin-comida-foto-preview").innerHTML = "<span style='color:#8a8a96;font-size:13px;font-weight:700;'>Sin registro</span>";
+    }
+
+    // Salida
+    bloqueS.style.display = "block";
     if (registroEditando.salida) {
-      bloqueS.style.display = "block";
       bloqueS.dataset.sinRegistro = "";
-      const h = isoToDatetimeLocal(registroEditando.salida.hora);
-      document.getElementById("edit-salida-hora").value = h;
+      document.getElementById("edit-salida-hora").value = isoToDatetimeLocal(registroEditando.salida.hora) || "";
       document.getElementById("edit-salida-lat").value = registroEditando.salida.ubicacion ? registroEditando.salida.ubicacion.lat : "";
       document.getElementById("edit-salida-lng").value = registroEditando.salida.ubicacion ? registroEditando.salida.ubicacion.lng : "";
       document.getElementById("edit-salida-foto").value = "";
@@ -3115,33 +3251,19 @@
         ? `<img src="${registroEditando.salida.foto}" class="foto-clickable" style="height:80px;width:80px;border-radius:12px;object-fit:cover;" onclick="ampliarFoto(this.src)">`
         : "<span style='color:#8a8a96;font-size:13px;font-weight:600;'>Sin foto</span>";
     } else {
-      bloqueS.style.display = "block";
       bloqueS.dataset.sinRegistro = "1";
-      const salidaHoraEl = document.getElementById("edit-salida-hora");
-      const salidaLatEl = document.getElementById("edit-salida-lat");
-      const salidaLngEl = document.getElementById("edit-salida-lng");
-      const salidaPreviewEl = document.getElementById("edit-salida-foto-preview");
-      if (salidaHoraEl) salidaHoraEl.value = "";
-      if (salidaLatEl) salidaLatEl.value = "";
-      if (salidaLngEl) salidaLngEl.value = "";
-      if (salidaPreviewEl) {
-        salidaPreviewEl.innerHTML = "<span style='color:#8a8a96;font-size:13px;font-weight:700;'>Sin registro</span>";
-      }
+      document.getElementById("edit-salida-hora").value = "";
+      document.getElementById("edit-salida-lat").value = "";
+      document.getElementById("edit-salida-lng").value = "";
+      document.getElementById("edit-salida-foto-preview").innerHTML = "<span style='color:#8a8a96;font-size:13px;font-weight:700;'>Sin registro</span>";
     }
 
-    if (!registroEditando.entrada && !registroEditando.salida) {
+    if (!registroEditando.entrada && !registroEditando.inicioComida && !registroEditando.finComida && !registroEditando.salida) {
       alert("No se encontró información del registro.");
       return;
     }
 
     abrirModal("modal-editar-registro");
-
-    requestAnimationFrame(() => {
-      if (registroEditando?.entrada) {
-        const horaEntrada = isoToDatetimeLocal(registroEditando.entrada.hora) || String(registroEditando.entrada.hora || "").slice(0, 16);
-        document.getElementById("edit-entrada-hora").value = horaEntrada;
-      }
-    });
   }
 
   document.getElementById("edit-entrada-foto").addEventListener("click", function() { this.value = ""; });
@@ -3149,6 +3271,20 @@
     fotoEntradaNueva = await leerFotoArchivo(e.target);
     if (fotoEntradaNueva) {
       document.getElementById("edit-entrada-foto-preview").innerHTML = `<img src="${fotoEntradaNueva}" class="foto-clickable" style="height:80px;width:80px;border-radius:12px;object-fit:cover;" onclick="ampliarFoto(this.src)">`;
+    }
+  });
+  document.getElementById("edit-inicio-comida-foto").addEventListener("click", function() { this.value = ""; });
+  document.getElementById("edit-inicio-comida-foto").addEventListener("change", async (e) => {
+    fotoInicioComidaNueva = await leerFotoArchivo(e.target);
+    if (fotoInicioComidaNueva) {
+      document.getElementById("edit-inicio-comida-foto-preview").innerHTML = `<img src="${fotoInicioComidaNueva}" class="foto-clickable" style="height:80px;width:80px;border-radius:12px;object-fit:cover;" onclick="ampliarFoto(this.src)">`;
+    }
+  });
+  document.getElementById("edit-fin-comida-foto").addEventListener("click", function() { this.value = ""; });
+  document.getElementById("edit-fin-comida-foto").addEventListener("change", async (e) => {
+    fotoFinComidaNueva = await leerFotoArchivo(e.target);
+    if (fotoFinComidaNueva) {
+      document.getElementById("edit-fin-comida-foto-preview").innerHTML = `<img src="${fotoFinComidaNueva}" class="foto-clickable" style="height:80px;width:80px;border-radius:12px;object-fit:cover;" onclick="ampliarFoto(this.src)">`;
     }
   });
   document.getElementById("edit-salida-foto").addEventListener("click", function() { this.value = ""; });
@@ -3170,43 +3306,52 @@
         cerrarModal("modal-confirmar-guardar");
         try {
           const entradaOriginal = registroEditando.entrada;
+          const inicioComidaOriginal = registroEditando.inicioComida;
+          const finComidaOriginal = registroEditando.finComida;
           const salidaOriginal = registroEditando.salida;
-          const idDb = (entradaOriginal && entradaOriginal.dbId) || (salidaOriginal && salidaOriginal.dbId);
+          const idDb = (entradaOriginal && entradaOriginal.dbId) ||
+            (inicioComidaOriginal && inicioComidaOriginal.dbId) ||
+            (finComidaOriginal && finComidaOriginal.dbId) ||
+            (salidaOriginal && salidaOriginal.dbId);
           if (idDb == null) throw new Error("No se encontró el ID del registro.");
 
-          let entradaFinal = null;
-          if (entradaOriginal) {
-            const horaInput = datetimeLocalToISO(document.getElementById("edit-entrada-hora").value);
-            const lat = parseFloat(document.getElementById("edit-entrada-lat").value);
-            const lng = parseFloat(document.getElementById("edit-entrada-lng").value);
-            entradaFinal = {
-              hora: horaInput || entradaOriginal.hora,
-              foto: fotoEntradaNueva || entradaOriginal.foto || null,
+          function leerBloqueEdit(prefijo, original, fotoNueva) {
+            if (!original) {
+              // Permitir crear si el usuario llenó hora
+              const horaInput = datetimeLocalToISO(document.getElementById(`edit-${prefijo}-hora`).value);
+              if (!horaInput) return null;
+              const lat = parseFloat(document.getElementById(`edit-${prefijo}-lat`).value);
+              const lng = parseFloat(document.getElementById(`edit-${prefijo}-lng`).value);
+              return {
+                hora: horaInput,
+                foto: fotoNueva || null,
+                ubicacion: (!isNaN(lat) && !isNaN(lng)) ? { lat, lng } : null
+              };
+            }
+            const horaInput = datetimeLocalToISO(document.getElementById(`edit-${prefijo}-hora`).value);
+            const lat = parseFloat(document.getElementById(`edit-${prefijo}-lat`).value);
+            const lng = parseFloat(document.getElementById(`edit-${prefijo}-lng`).value);
+            return {
+              hora: horaInput || original.hora,
+              foto: fotoNueva || original.foto || null,
               ubicacion: (!isNaN(lat) && !isNaN(lng))
                 ? { lat, lng }
-                : (entradaOriginal.ubicacion || null)
+                : (original.ubicacion || null)
             };
           }
 
-          let salidaFinal = null;
-          if (salidaOriginal) {
-            const horaInput = datetimeLocalToISO(document.getElementById("edit-salida-hora").value);
-            const lat = parseFloat(document.getElementById("edit-salida-lat").value);
-            const lng = parseFloat(document.getElementById("edit-salida-lng").value);
-            salidaFinal = {
-              hora: horaInput || salidaOriginal.hora,
-              foto: fotoSalidaNueva || salidaOriginal.foto || null,
-              ubicacion: (!isNaN(lat) && !isNaN(lng))
-                ? { lat, lng }
-                : (salidaOriginal.ubicacion || null)
-            };
-          }
+          const entradaFinal = leerBloqueEdit("entrada", entradaOriginal, fotoEntradaNueva);
+          const inicioComidaFinal = leerBloqueEdit("inicio-comida", inicioComidaOriginal, fotoInicioComidaNueva);
+          const finComidaFinal = leerBloqueEdit("fin-comida", finComidaOriginal, fotoFinComidaNueva);
+          const salidaFinal = leerBloqueEdit("salida", salidaOriginal, fotoSalidaNueva);
 
           const payloadUpdate = {
             id: idDb,
             name: registroEditando.name,
             employeeId: String(registroEditando.employeeId),
             entrada: entradaFinal,
+            inicioComida: inicioComidaFinal,
+            finComida: finComidaFinal,
             salida: salidaFinal
           };
 
@@ -3214,6 +3359,8 @@
 
           registroEditando = null;
           fotoEntradaNueva = null;
+          fotoInicioComidaNueva = null;
+          fotoFinComidaNueva = null;
           fotoSalidaNueva = null;
           await renderTablaRegistros();
 
@@ -3264,7 +3411,15 @@
   window.abrirCapturaFotoRegistro = async function(tipo) {
     capturaFotoRegistroTipo = tipo;
     const tituloModal = document.getElementById("titulo-captura-foto-reg");
-    if (tituloModal) tituloModal.textContent = tipo === "entrada" ? "Tomar foto (Entrada)" : "Tomar foto (Salida)";
+    if (tituloModal) {
+      const titulos = {
+        entrada: "Tomar foto (Entrada)",
+        inicioComida: "Tomar foto (Inicio comida)",
+        finComida: "Tomar foto (Fin comida)",
+        salida: "Tomar foto (Salida)"
+      };
+      tituloModal.textContent = titulos[tipo] || "Tomar foto";
+    }
     try {
       streamEditReg = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" } });
       document.getElementById("videoEditReg").srcObject = streamEditReg;
@@ -3292,6 +3447,12 @@
     if (capturaFotoRegistroTipo === "entrada") {
       fotoEntradaNueva = fotoBase64;
       document.getElementById("edit-entrada-foto-preview").innerHTML = `<img src="${fotoEntradaNueva}" class="foto-clickable" style="height:80px;width:80px;border-radius:12px;object-fit:cover;" onclick="ampliarFoto(this.src)">`;
+    } else if (capturaFotoRegistroTipo === "inicioComida") {
+      fotoInicioComidaNueva = fotoBase64;
+      document.getElementById("edit-inicio-comida-foto-preview").innerHTML = `<img src="${fotoInicioComidaNueva}" class="foto-clickable" style="height:80px;width:80px;border-radius:12px;object-fit:cover;" onclick="ampliarFoto(this.src)">`;
+    } else if (capturaFotoRegistroTipo === "finComida") {
+      fotoFinComidaNueva = fotoBase64;
+      document.getElementById("edit-fin-comida-foto-preview").innerHTML = `<img src="${fotoFinComidaNueva}" class="foto-clickable" style="height:80px;width:80px;border-radius:12px;object-fit:cover;" onclick="ampliarFoto(this.src)">`;
     } else if (capturaFotoRegistroTipo === "salida") {
       fotoSalidaNueva = fotoBase64;
       document.getElementById("edit-salida-foto-preview").innerHTML = `<img src="${fotoSalidaNueva}" class="foto-clickable" style="height:80px;width:80px;border-radius:12px;object-fit:cover;" onclick="ampliarFoto(this.src)">`;
