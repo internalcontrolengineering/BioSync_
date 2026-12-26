@@ -908,6 +908,8 @@
 
       <div class="btn-group" id="acciones-asistencia" style="display: none;">
         <button id="btnEntrada" class="action entrada" disabled>Registrar Entrada</button>
+        <button id="btnInicioComida" class="action registro" disabled style="display:none;">Inicio Comida</button>
+        <button id="btnFinComida" class="action secondary" disabled style="display:none;">Fin Comida</button>
         <button id="btnSalida" class="action salida" disabled>Registrar Salida</button>
       </div>
 
@@ -1116,6 +1118,24 @@
     </div>
 
     <div style="padding: 16px 20px; background: var(--clay-base); border-radius: var(--clay-radius-sm); margin-bottom: 14px; border: 2px solid rgba(255, 255, 255, 0.75); box-shadow: var(--clay-shadow-in);">
+      <label style="font-weight: 800; font-size: 14.5px; display: block; margin-bottom: 12px; color: #4a4a55;">Tiempo mínimo para fin de comida</label>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <div style="flex: 1;">
+          <input type="number" id="input-horas-comida" min="0" max="23" step="1" value="1"
+                 style="width: 100%; padding: 14px; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 12px; font-size: 15px; margin-bottom: 0; text-align: center; background: var(--clay-surface); box-shadow: var(--clay-shadow-in); font-weight: 700;">
+          <p style="font-size: 11px; color: #8a8a96; margin: 6px 0 0 0; text-align: center; font-weight: 700;">Horas</p>
+        </div>
+        <span style="font-size: 18px; font-weight: 800; color: #8a8a96;">:</span>
+        <div style="flex: 1;">
+          <input type="number" id="input-minutos-comida" min="0" max="59" step="1" value="0"
+                 style="width: 100%; padding: 14px; border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 12px; font-size: 15px; margin-bottom: 0; text-align: center; background: var(--clay-surface); box-shadow: var(--clay-shadow-in); font-weight: 700;">
+          <p style="font-size: 11px; color: #8a8a96; margin: 6px 0 0 0; text-align: center; font-weight: 700;">Minutos</p>
+        </div>
+      </div>
+      <p style="font-size: 12px; color: #8a8a96; margin: 10px 0 0 0; text-align: center;">Tiempo mínimo que debe transcurrir entre inicio y fin de comida.</p>
+    </div>
+
+    <div style="padding: 16px 20px; background: var(--clay-base); border-radius: var(--clay-radius-sm); margin-bottom: 14px; border: 2px solid rgba(255, 255, 255, 0.75); box-shadow: var(--clay-shadow-in);">
       <label style="font-weight: 800; font-size: 14.5px; display: block; margin-bottom: 12px; color: #4a4a55;">Coordenadas de la oficina</label>
       <div style="display: flex; gap: 10px;">
         <div style="flex: 1;">
@@ -1208,6 +1228,8 @@
     <p style="margin-bottom: 20px;">Selecciona una acción para continuar.</p>
     <div class="modal-btn-group">
       <button type="button" class="confirm-primary" id="btn-rec-entrada" onclick="cerrarModal('modal-reconocimiento'); document.getElementById('btnEntrada').click();">Entrada</button>
+      <button type="button" class="confirm-primary" id="btn-rec-inicio-comida" style="display:none; background: linear-gradient(145deg, #4adf70, #2cb84e);" onclick="cerrarModal('modal-reconocimiento'); document.getElementById('btnInicioComida').click();">Inicio Comida</button>
+      <button type="button" class="confirm-primary" id="btn-rec-fin-comida" style="display:none; background: linear-gradient(145deg, #8c8c98, #6e6e7a);" onclick="cerrarModal('modal-reconocimiento'); document.getElementById('btnFinComida').click();">Fin Comida</button>
       <button type="button" class="rec-salida" id="btn-rec-salida" onclick="cerrarModal('modal-reconocimiento'); document.getElementById('btnSalida').click();">Salida</button>
     </div>
   </div>
@@ -1633,12 +1655,14 @@
   }
 
   function guardarConfiguraciones() {
-    const idsCampos = ["input-horas-minimas", "input-minutos-minimos", "input-radio-metros", "input-oficina-lat", "input-oficina-lng"];
+    const idsCampos = ["input-horas-minimas", "input-minutos-minimos", "input-horas-comida", "input-minutos-comida", "input-radio-metros", "input-oficina-lat", "input-oficina-lng"];
     limpiarClaseInvalida(idsCampos);
 
     try {
       const horas   = leerEntero("input-horas-minimas");
       const minutos = leerEntero("input-minutos-minimos");
+      const horasComida   = leerEntero("input-horas-comida");
+      const minutosComida = leerEntero("input-minutos-comida");
       const radio   = leerEntero("input-radio-metros");
       const lat     = leerDecimal("input-oficina-lat");
       const lng     = leerDecimal("input-oficina-lng");
@@ -1652,6 +1676,9 @@
       if (Number.isNaN(horas) || horas < 0 || horas > 23) { marcarInvalido("input-horas-minimas"); mostrarError("Las horas deben ser un número entre 0 y 23."); return; }
       if (Number.isNaN(minutos) || minutos < 0 || minutos > 59) { marcarInvalido("input-minutos-minimos"); mostrarError("Los minutos deben ser un número entre 0 y 59."); return; }
       if (horas === 0 && minutos === 0) { marcarInvalido("input-horas-minimas"); marcarInvalido("input-minutos-minimos"); mostrarError("Debes indicar al menos 1 minuto de tiempo mínimo."); return; }
+      if (Number.isNaN(horasComida) || horasComida < 0 || horasComida > 23) { marcarInvalido("input-horas-comida"); mostrarError("Las horas de comida deben ser un número entre 0 y 23."); return; }
+      if (Number.isNaN(minutosComida) || minutosComida < 0 || minutosComida > 59) { marcarInvalido("input-minutos-comida"); mostrarError("Los minutos de comida deben ser un número entre 0 y 59."); return; }
+      if (horasComida === 0 && minutosComida === 0) { marcarInvalido("input-horas-comida"); marcarInvalido("input-minutos-comida"); mostrarError("Debes indicar al menos 1 minuto de tiempo mínimo de comida."); return; }
       if (Number.isNaN(radio) || radio < 10 || radio > 5000) { marcarInvalido("input-radio-metros"); mostrarError("El radio permitido debe ser un número entre 10 y 5000 metros."); return; }
       if (Number.isNaN(lat) || lat < -90 || lat > 90) { marcarInvalido("input-oficina-lat"); mostrarError("La latitud debe ser un número entre -90 y 90."); return; }
       if (Number.isNaN(lng) || lng < -180 || lng > 180) { marcarInvalido("input-oficina-lng"); mostrarError("La longitud debe ser un número entre -180 y 180."); return; }
@@ -1669,6 +1696,7 @@
       if (!Number.isFinite(introH) || introH < 0 || introH > 800) { marcarInvalido("config-intro-logo-height"); mostrarError("El alto del logo de inicio debe ser entre 0 y 800 px (0 = auto)."); return; }
 
       HORAS_REQUERIDAS = horas + (minutos / 60);
+      HORAS_COMIDA_REQUERIDAS = horasComida + (minutosComida / 60);
       RADIO_METROS = radio;
       OFICINA_LAT = lat;
       OFICINA_LON = lng;
@@ -1709,6 +1737,7 @@
         try {
           const row = {
             id: 1, auto_camara: autoCam, auto_ubicacion: autoUbi, auto_salida: autoSal, horas_minimas: HORAS_REQUERIDAS,
+            horas_minimas_comida: HORAS_COMIDA_REQUERIDAS,
             radio_metros: radio, oficina_lat: lat, oficina_lon: lng, updated_at: new Date().toISOString()
           };
           row.header_logo = HEADER_LOGO_SRC || null;
@@ -1722,19 +1751,19 @@
           const { error } = await sb.from("configuraciones").upsert(row, { onConflict: "id" });
           if (error) {
             const msg = String(error.message || "").toLowerCase();
-            if (msg.includes("column") || msg.includes("header_logo") || msg.includes("intro_logo") || msg.includes("app_name") || msg.includes("auto_salida") || msg.includes("schema")) {
+            if (msg.includes("column") || msg.includes("header_logo") || msg.includes("intro_logo") || msg.includes("app_name") || msg.includes("auto_salida") || msg.includes("horas_minimas_comida") || msg.includes("schema")) {
               console.warn("Algunas columnas nuevas no existen en Supabase. Guardando sin columnas opcionales. Error:", error);
-              const { header_logo, header_logo_width, header_logo_height, intro_logo, intro_logo_width, intro_logo_height, app_name, auto_salida, ...rowSinImg } = row;
+              const { header_logo, header_logo_width, header_logo_height, intro_logo, intro_logo_width, intro_logo_height, app_name, auto_salida, horas_minimas_comida, ...rowSinImg } = row;
               const { error: err2 } = await sb.from("configuraciones").upsert(rowSinImg, { onConflict: "id" });
               if (err2) throw err2;
-              window.mostrarToast("Configuración guardada (nota: agrega las columnas header_logo*, intro_logo* y app_name en Supabase para persistir).", "info", 8000);
+              window.mostrarToast("Configuración guardada (nota: agrega las columnas header_logo*, intro_logo*, app_name y horas_minimas_comida en Supabase para persistir).", "info", 8000);
             } else {
               throw error;
             }
           }
           limpiarClaseInvalida(idsCampos);
           cerrarModal('modal-configuraciones');
-          window.mostrarToast(`Configuración guardada · Tiempo mínimo: ${horas}h ${minutos}m · Radio: ${radio} m`, "ok", 4500);
+          window.mostrarToast(`Configuración guardada · Salida: ${horas}h ${minutos}m · Comida: ${horasComida}h ${minutosComida}m · Radio: ${radio} m`, "ok", 4500);
         } catch (storageErr) {
           console.error("Error guardando config en Supabase:", storageErr);
           window.mostrarToast("Error al guardar en la nube: " + (storageErr.message || storageErr), "error", 7000);
@@ -1941,6 +1970,7 @@
   const HORAS_SIN_REGISTRO = 8;
 
   let HORAS_REQUERIDAS = 5;
+  let HORAS_COMIDA_REQUERIDAS = 1;
   let RADIO_METROS = 100;
   let AUTO_CAMARA = true;
   let AUTO_UBICACION = true;
@@ -2002,6 +2032,8 @@
   const statusEl = document.getElementById("status");
   const userInfo = document.getElementById("user-info");
   const btnEntrada = document.getElementById("btnEntrada");
+  const btnInicioComida = document.getElementById("btnInicioComida");
+  const btnFinComida = document.getElementById("btnFinComida");
   const btnSalida = document.getElementById("btnSalida");
   const accionesAsistencia = document.getElementById("acciones-asistencia");
   const avisoRostro = document.getElementById("aviso-rostro");
@@ -2077,10 +2109,13 @@
     const totalMinutos = Math.round(HORAS_REQUERIDAS * 60);
     document.getElementById("input-horas-minimas").value = Math.floor(totalMinutos / 60);
     document.getElementById("input-minutos-minimos").value = totalMinutos % 60;
+    const totalMinutosComida = Math.round(HORAS_COMIDA_REQUERIDAS * 60);
+    document.getElementById("input-horas-comida").value = Math.floor(totalMinutosComida / 60);
+    document.getElementById("input-minutos-comida").value = totalMinutosComida % 60;
     document.getElementById("input-radio-metros").value = RADIO_METROS || 100;
     document.getElementById("input-oficina-lat").value = Number.isFinite(OFICINA_LAT) ? OFICINA_LAT : 20.971006;
     document.getElementById("input-oficina-lng").value = Number.isFinite(OFICINA_LON) ? OFICINA_LON : -89.612914;
-    ["input-horas-minimas","input-minutos-minimos","input-radio-metros","input-oficina-lat","input-oficina-lng"]
+    ["input-horas-minimas","input-minutos-minimos","input-horas-comida","input-minutos-comida","input-radio-metros","input-oficina-lat","input-oficina-lng"]
       .forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove("campo-invalido"); });
 
     const inpNombre = document.getElementById("config-app-name");
@@ -2315,6 +2350,7 @@
       if (error) throw error;
       if (data) {
         HORAS_REQUERIDAS = Number(data.horas_minimas) || 5;
+        HORAS_COMIDA_REQUERIDAS = Number(data.horas_minimas_comida) || 1;
         RADIO_METROS = parseInt(data.radio_metros, 10) || 100;
         OFICINA_LAT = Number(data.oficina_lat);
         if (!Number.isFinite(OFICINA_LAT)) OFICINA_LAT = 20.971006;
@@ -2419,15 +2455,59 @@
   async function registrarSalidaDB(emp, horaISO, foto, ubicacion) {
     const fecha = fechaLocalDeISO(horaISO);
     const empId = String(emp.employeeId);
-    const { data: existing, error: e1 } = await sb.from("registros").select("id, hora_entrada, hora_salida, fecha").eq("employee_id", empId).eq("fecha", fecha).maybeSingle();
+    const { data: existing, error: e1 } = await sb.from("registros").select("id, hora_entrada, hora_inicio_comida, hora_fin_comida, hora_salida, fecha").eq("employee_id", empId).eq("fecha", fecha).maybeSingle();
     if (e1) throw new Error(e1.message || "Error al buscar registro");
     if (!existing || !existing.hora_entrada) throw new Error("No hay entrada registrada hoy.");
     if (existing.hora_salida) throw new Error("Ya registraste salida hoy.");
+    if (!existing.hora_inicio_comida || !existing.hora_fin_comida) throw new Error("Debes registrar inicio y fin de comida antes de la salida.");
 
     const { data, error } = await sb.from("registros").update({
       hora_salida: horaISO, foto_salida: foto || null, ubicacion_salida: ubicacion || null, name: emp.name, updated_at: new Date().toISOString()
     }).eq("id", existing.id).select("id").single();
     if (error) throw new Error(error.message || "Error al guardar salida");
+    return data;
+  }
+
+  async function registrarInicioComidaDB(emp, horaISO, foto, ubicacion) {
+    const fecha = fechaLocalDeISO(horaISO);
+    const empId = String(emp.employeeId);
+    const { data: existing, error: e1 } = await sb.from("registros").select("id, hora_entrada, hora_inicio_comida, hora_fin_comida, hora_salida, fecha").eq("employee_id", empId).eq("fecha", fecha).maybeSingle();
+    if (e1) throw new Error(e1.message || "Error al buscar registro");
+    if (!existing || !existing.hora_entrada) throw new Error("No hay entrada registrada hoy.");
+    if (existing.hora_salida) throw new Error("Ya registraste salida hoy.");
+    if (existing.hora_inicio_comida) throw new Error("Ya registraste inicio de comida hoy.");
+    const { data, error } = await sb.from("registros").update({
+      hora_inicio_comida: horaISO, foto_inicio_comida: foto || null, ubicacion_inicio_comida: ubicacion || null, name: emp.name, updated_at: new Date().toISOString()
+    }).eq("id", existing.id).select("id").single();
+    if (error) throw new Error(error.message || "Error al guardar inicio de comida");
+    return data;
+  }
+
+  async function registrarFinComidaDB(emp, horaISO, foto, ubicacion) {
+    const fecha = fechaLocalDeISO(horaISO);
+    const empId = String(emp.employeeId);
+    const { data: existing, error: e1 } = await sb.from("registros").select("id, hora_entrada, hora_inicio_comida, hora_fin_comida, hora_salida, fecha").eq("employee_id", empId).eq("fecha", fecha).maybeSingle();
+    if (e1) throw new Error(e1.message || "Error al buscar registro");
+    if (!existing || !existing.hora_entrada) throw new Error("No hay entrada registrada hoy.");
+    if (!existing.hora_inicio_comida) throw new Error("No hay inicio de comida registrado hoy.");
+    if (existing.hora_fin_comida) throw new Error("Ya registraste fin de comida hoy.");
+    if (existing.hora_salida) throw new Error("Ya registraste salida hoy.");
+    const diffHoras = (new Date(horaISO).getTime() - new Date(existing.hora_inicio_comida).getTime()) / 3600000;
+    if (diffHoras < HORAS_COMIDA_REQUERIDAS) {
+      const faltan = HORAS_COMIDA_REQUERIDAS - diffHoras;
+      const horas = Math.floor(faltan);
+      const minutos = Math.round((faltan - horas) * 60);
+      let msg = "Faltan ";
+      if (horas > 0) msg += `${horas} hora${horas !== 1 ? 's' : ''}`;
+      if (horas > 0 && minutos > 0) msg += " y ";
+      if (minutos > 0 || horas === 0) msg += `${minutos} minuto${minutos !== 1 ? 's' : ''}`;
+      msg += " para el fin de comida.";
+      throw new Error(msg);
+    }
+    const { data, error } = await sb.from("registros").update({
+      hora_fin_comida: horaISO, foto_fin_comida: foto || null, ubicacion_fin_comida: ubicacion || null, name: emp.name, updated_at: new Date().toISOString()
+    }).eq("id", existing.id).select("id").single();
+    if (error) throw new Error(error.message || "Error al guardar fin de comida");
     return data;
   }
 
@@ -2479,8 +2559,10 @@
     return {
       id: r.id, employeeId: r.employee_id, name: r.name, fecha: r.fecha,
       entrada: r.hora_entrada ? { id: r.id, tipo: "ENTRADA", employeeId: r.employee_id, name: r.name, hora: r.hora_entrada, foto: r.foto_entrada, ubicacion: r.ubicacion_entrada } : null,
+      inicioComida: r.hora_inicio_comida ? { id: r.id, tipo: "INICIO_COMIDA", employeeId: r.employee_id, name: r.name, hora: r.hora_inicio_comida, foto: r.foto_inicio_comida, ubicacion: r.ubicacion_inicio_comida } : null,
+      finComida: r.hora_fin_comida ? { id: r.id, tipo: "FIN_COMIDA", employeeId: r.employee_id, name: r.name, hora: r.hora_fin_comida, foto: r.foto_fin_comida, ubicacion: r.ubicacion_fin_comida } : null,
       salida: r.hora_salida ? { id: r.id, tipo: "SALIDA", employeeId: r.employee_id, name: r.name, hora: r.hora_salida, foto: r.foto_salida, ubicacion: r.ubicacion_salida } : null,
-      hora: r.hora_entrada || r.hora_salida, tipo: r.hora_salida ? "SALIDA" : "ENTRADA"
+      hora: r.hora_entrada || r.hora_inicio_comida || r.hora_fin_comida || r.hora_salida, tipo: r.hora_salida ? "SALIDA" : (r.hora_fin_comida ? "FIN_COMIDA" : (r.hora_inicio_comida ? "INICIO_COMIDA" : "ENTRADA"))
     };
   }
 
@@ -2662,7 +2744,7 @@
 
     const porAnio = {};
     registros.forEach(r => {
-      const baseHora = (r.entrada && r.entrada.hora) || (r.salida && r.salida.hora) || r.hora;
+      const baseHora = (r.entrada && r.entrada.hora) || (r.inicioComida && r.inicioComida.hora) || (r.finComida && r.finComida.hora) || (r.salida && r.salida.hora) || r.hora;
       if (!baseHora) return;
       const d = new Date(baseHora);
       const anio = d.getFullYear();
@@ -2671,7 +2753,7 @@
       if (!porAnio[anio][diaKey]) porAnio[anio][diaKey] = {};
       const empId = getRegEmployeeId(r);
       const empKey = empId + "|" + r.name;
-      porAnio[anio][diaKey][empKey] = { name: r.name, id: empId, dbId: r.id, entrada: r.entrada || null, salida: r.salida || null };
+      porAnio[anio][diaKey][empKey] = { name: r.name, id: empId, dbId: r.id, entrada: r.entrada || null, inicioComida: r.inicioComida || null, finComida: r.finComida || null, salida: r.salida || null };
     });
 
     const ahora = Date.now();
@@ -2700,17 +2782,23 @@
         const wrap = document.createElement("div");
         wrap.style.overflowX = "auto";
         const table = document.createElement("table");
-        table.style.minWidth = "900px";
+        table.style.minWidth = "1500px";
         table.innerHTML = `
           <thead>
             <tr>
               <th>Colaborador</th>
               <th>Entrada</th>
+              <th>Inicio Comida</th>
+              <th>Fin Comida</th>
               <th>Salida</th>
-              <th>Ubic. Entrada</th>
-              <th>Ubic. Salida</th>
-              <th>Foto E</th>
-              <th>Foto S</th>
+              <th>Ub. Entrada</th>
+              <th>Ub. Inicio Comida</th>
+              <th>Ub. Fin Comida</th>
+              <th>Ub. Salida</th>
+              <th>Foto Entrada</th>
+              <th>Foto Inicio Comida</th>
+              <th>Foto Fin Comida</th>
+              <th>Foto Salida</th>
               <th>Acciones</th>
             </tr>
           </thead>`;
@@ -2726,6 +2814,22 @@
             const horaE = new Date(emp.entrada.hora).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
             entradaHTML = `<span class="badge in">${horaE}</span>`;
             fotoE = fotoHTML(emp.entrada.foto);
+          }
+
+          let inicioComidaHTML = '<span style="color:#8a8a96; font-weight:600;">—</span>';
+          let fotoIC = '<span style="color:#8a8a96; font-weight:700;">—</span>';
+          if (emp.inicioComida) {
+            const horaIC = new Date(emp.inicioComida.hora).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+            inicioComidaHTML = `<span class="badge in" style="background:#e8f4ff;color:#0062cc;">${horaIC}</span>`;
+            fotoIC = fotoHTML(emp.inicioComida.foto);
+          }
+
+          let finComidaHTML = '<span style="color:#8a8a96; font-weight:600;">—</span>';
+          let fotoFC = '<span style="color:#8a8a96; font-weight:700;">—</span>';
+          if (emp.finComida) {
+            const horaFC = new Date(emp.finComida.hora).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+            finComidaHTML = `<span class="badge in" style="background:#f0f0f5;color:#5a5a66;">${horaFC}</span>`;
+            fotoFC = fotoHTML(emp.finComida.foto);
           }
 
           let salidaHTML = '<span style="color:#8a8a96; font-weight:600;">Sin registro</span>';
@@ -2748,6 +2852,8 @@
             entradaDbId: emp.dbId || (emp.entrada && emp.entrada.id) || null,
             salidaDbId: emp.dbId || (emp.salida && emp.salida.id) || null,
             entrada: emp.entrada ? { hora: emp.entrada.hora, ubicacion: emp.entrada.ubicacion || null, foto: emp.entrada.foto || null } : null,
+            inicioComida: emp.inicioComida ? { hora: emp.inicioComida.hora, ubicacion: emp.inicioComida.ubicacion || null, foto: emp.inicioComida.foto || null } : null,
+            finComida: emp.finComida ? { hora: emp.finComida.hora, ubicacion: emp.finComida.ubicacion || null, foto: emp.finComida.foto || null } : null,
             salida: emp.salida ? { hora: emp.salida.hora, ubicacion: emp.salida.ubicacion || null, foto: emp.salida.foto || null } : null
           };
           const payloadStr = encodeURIComponent(JSON.stringify(payload));
@@ -2755,10 +2861,16 @@
           tr.innerHTML = `
             <td style="font-weight:700;white-space:nowrap;">${emp.name} <span style="color:#8a8a96;font-weight:600;font-size:12px;">(#${emp.id})</span></td>
             <td style="white-space:nowrap;">${entradaHTML}</td>
+            <td style="white-space:nowrap;">${inicioComidaHTML}</td>
+            <td style="white-space:nowrap;">${finComidaHTML}</td>
             <td style="white-space:nowrap;">${salidaHTML}</td>
             <td style="white-space:nowrap;">${formatUbicacion(emp.entrada ? emp.entrada.ubicacion : null)}</td>
+            <td style="white-space:nowrap;">${formatUbicacion(emp.inicioComida ? emp.inicioComida.ubicacion : null)}</td>
+            <td style="white-space:nowrap;">${formatUbicacion(emp.finComida ? emp.finComida.ubicacion : null)}</td>
             <td style="white-space:nowrap;">${formatUbicacion(emp.salida ? emp.salida.ubicacion : null)}</td>
             <td>${fotoE}</td>
+            <td>${fotoIC}</td>
+            <td>${fotoFC}</td>
             <td>${fotoS}</td>
             <td style="white-space:nowrap;">
               <button class="btn-fila-icono" title="Editar o eliminar registro" aria-label="Editar o eliminar registro">✏️</button>
@@ -3286,6 +3398,7 @@
       const delDia = registros.find(r => getRegEmployeeId(r) === empTemp.employeeId && (r.fecha === fecha || esMismoDiaLocal((r.entrada && r.entrada.hora) || r.hora, fecha)));
       if (!delDia || !delDia.entrada) throw new Error("No hay entrada registrada hoy.");
       if (delDia.salida) throw new Error("Ya registraste salida hoy.");
+      if (!delDia.inicioComida || !delDia.finComida) throw new Error("Debes registrar inicio y fin de comida antes de la salida.");
       const diffHoras = (Date.now() - new Date(delDia.entrada.hora).getTime()) / 3600000;
       if (diffHoras < HORAS_REQUERIDAS) {
         const faltan = HORAS_REQUERIDAS - diffHoras;
@@ -3341,20 +3454,45 @@
     } catch (e) { return; }
 
     const fecha = hoyISO();
-    const delDia = registros.find(r => getRegEmployeeId(r) === emp.employeeId && (r.fecha === fecha || esMismoDiaLocal((r.entrada && r.entrada.hora) || (r.salida && r.salida.hora) || r.hora, fecha)));
+    const delDia = registros.find(r => getRegEmployeeId(r) === emp.employeeId && (r.fecha === fecha || esMismoDiaLocal((r.entrada && r.entrada.hora) || (r.salida && r.salida.hora) || (r.inicioComida && r.inicioComida.hora) || (r.finComida && r.finComida.hora) || r.hora, fecha)));
     const entrada = delDia && delDia.entrada ? delDia.entrada : null;
+    const inicioComida = delDia && delDia.inicioComida ? delDia.inicioComida : null;
+    const finComida = delDia && delDia.finComida ? delDia.finComida : null;
     const salida  = delDia && delDia.salida  ? delDia.salida  : null;
 
     let puedeEntrada = false;
+    let puedeInicioComida = false;
+    let puedeFinComida = false;
     let puedeSalida = false;
-    if (!entrada) puedeEntrada = true;
-    else if (!salida) {
-      const diffHoras = (Date.now() - new Date(entrada.hora).getTime()) / 3600000;
-      if (diffHoras >= HORAS_REQUERIDAS) puedeSalida = true;
+    if (!entrada) {
+      puedeEntrada = true;
+    } else if (!salida) {
+      if (!inicioComida) puedeInicioComida = true;
+      else if (!finComida) {
+        const diffComida = (Date.now() - new Date(inicioComida.hora).getTime()) / 3600000;
+        if (diffComida >= HORAS_COMIDA_REQUERIDAS) puedeFinComida = true;
+      }
+      // Salida solo si ya hay inicio y fin de comida, y pasó el tiempo mínimo de jornada
+      if (inicioComida && finComida) {
+        const diffHoras = (Date.now() - new Date(entrada.hora).getTime()) / 3600000;
+        if (diffHoras >= HORAS_REQUERIDAS) puedeSalida = true;
+      }
     }
 
-    const hayAccion = puedeEntrada || puedeSalida;
+    const hayAccion = puedeEntrada || puedeInicioComida || puedeFinComida || puedeSalida;
     const modalAbierto = document.getElementById('modal-reconocimiento').classList.contains('show');
+
+    // Actualizar botones del panel de acciones
+    const btnInicio = document.getElementById("btnInicioComida");
+    const btnFin = document.getElementById("btnFinComida");
+    if (btnInicio) {
+      btnInicio.style.display = (entrada && !salida) ? "" : "none";
+      btnInicio.disabled = !puedeInicioComida;
+    }
+    if (btnFin) {
+      btnFin.style.display = (entrada && !salida && inicioComida) ? "" : "none";
+      btnFin.disabled = !puedeFinComida;
+    }
 
     if (!hayAccion) {
       ultimaClaveAcciones = "";
@@ -3362,15 +3500,19 @@
       return;
     }
 
-    const clave = `${emp.employeeId}|${puedeEntrada ? 1 : 0}|${puedeSalida ? 1 : 0}`;
+    const clave = `${emp.employeeId}|${puedeEntrada ? 1 : 0}|${puedeInicioComida ? 1 : 0}|${puedeFinComida ? 1 : 0}|${puedeSalida ? 1 : 0}`;
 
     document.getElementById("rec-nombre").textContent = emp.name;
     document.getElementById("rec-id").textContent = `#${emp.employeeId}`;
     document.getElementById("rec-puesto").textContent = emp.puesto || "";
 
     const btnRecEntrada = document.getElementById("btn-rec-entrada");
+    const btnRecInicio = document.getElementById("btn-rec-inicio-comida");
+    const btnRecFin = document.getElementById("btn-rec-fin-comida");
     const btnRecSalida = document.getElementById("btn-rec-salida");
     btnRecEntrada.style.display = puedeEntrada ? "" : "none";
+    if (btnRecInicio) btnRecInicio.style.display = puedeInicioComida ? "" : "none";
+    if (btnRecFin) btnRecFin.style.display = puedeFinComida ? "" : "none";
     btnRecSalida.style.display = puedeSalida ? "" : "none";
 
     if (puedeSalida && AUTO_SALIDA && clave !== ultimaClaveAcciones) {
@@ -3524,6 +3666,8 @@
                   accionesAsistencia.style.display = "none";
                   btnEntrada.disabled = true;
                   btnSalida.disabled = true;
+                  if (btnInicioComida) { btnInicioComida.disabled = true; btnInicioComida.style.display = "none"; }
+                  if (btnFinComida) { btnFinComida.disabled = true; btnFinComida.style.display = "none"; }
                   if (!liv.left && !liv.right) {
                     userInfo.textContent = `🔄 ${emp.name} (#${emp.employeeId}): gira levemente a ambos perfiles (izq. y der.)`;
                   } else if (liv.left && !liv.right) {
@@ -3579,6 +3723,8 @@
       accionesAsistencia.style.display = "none";
       btnEntrada.disabled = true;
       btnSalida.disabled = true;
+      if (btnInicioComida) { btnInicioComida.disabled = true; btnInicioComida.style.display = "none"; }
+      if (btnFinComida) { btnFinComida.disabled = true; btnFinComida.style.display = "none"; }
     }
   }
 
@@ -3830,6 +3976,7 @@
       const delDia = registros.find(r => getRegEmployeeId(r) === empTemp.employeeId && (r.fecha === fecha || esMismoDiaLocal((r.entrada && r.entrada.hora) || r.hora, fecha)));
       if (!delDia || !delDia.entrada) throw new Error("No hay entrada registrada hoy.");
       if (delDia.salida) throw new Error("Ya registraste salida hoy.");
+      if (!delDia.inicioComida || !delDia.finComida) throw new Error("Debes registrar inicio y fin de comida antes de la salida.");
       const diffHoras = (Date.now() - new Date(delDia.entrada.hora).getTime()) / 3600000;
       if (diffHoras < HORAS_REQUERIDAS) {
         const faltan = HORAS_REQUERIDAS - diffHoras;
@@ -3857,6 +4004,54 @@
     }
   });
 
+  if (btnInicioComida) {
+    btnInicioComida.addEventListener("click", async () => {
+      if (!rostroActual) return alert("No hay rostro reconocido.");
+      cerrarModal("modal-reconocimiento");
+      ultimaClaveAcciones = "";
+      guardando = true;
+      const empTemp = { ...rostroActual };
+      try {
+        const ubicacion = await validarUbicacion();
+        const foto = capturarFoto(videoScanner);
+        const horaISO = new Date().toISOString();
+        await registrarInicioComidaDB(empTemp, horaISO, foto, ubicacion);
+        await renderTablaRegistros();
+        mostrarToast(`Inicio de comida registrado para ${empTemp.name}`, "ok", 4000);
+      } catch (e) {
+        mostrarToast(e.message || String(e), "error", 5000);
+      } finally {
+        guardando = false;
+        ultimaClaveAcciones = "";
+        setTimeout(() => { if (rostroActual && btnInicioComida) btnInicioComida.disabled = false; }, 3000);
+      }
+    });
+  }
+
+  if (btnFinComida) {
+    btnFinComida.addEventListener("click", async () => {
+      if (!rostroActual) return alert("No hay rostro reconocido.");
+      cerrarModal("modal-reconocimiento");
+      ultimaClaveAcciones = "";
+      guardando = true;
+      const empTemp = { ...rostroActual };
+      try {
+        const ubicacion = await validarUbicacion();
+        const foto = capturarFoto(videoScanner);
+        const horaISO = new Date().toISOString();
+        await registrarFinComidaDB(empTemp, horaISO, foto, ubicacion);
+        await renderTablaRegistros();
+        mostrarToast(`Fin de comida registrado para ${empTemp.name}`, "ok", 4000);
+      } catch (e) {
+        mostrarToast(e.message || String(e), "error", 5000);
+      } finally {
+        guardando = false;
+        ultimaClaveAcciones = "";
+        setTimeout(() => { if (rostroActual && btnFinComida) btnFinComida.disabled = false; }, 3000);
+      }
+    });
+  }
+
   document.getElementById("btnExportarCSV").addEventListener("click", async () => {
     try {
       let registros = cacheRegistrosCompletos || [];
@@ -3866,18 +4061,24 @@
         registros = (data || []).map(mapRegistroFromDB);
       }
       if (registros.length === 0) return alert("No hay registros.");
-      let csvContent = "Empleado,ID,Fecha,Hora Entrada,Hora Salida,Lat Entrada,Lng Entrada,Maps Entrada,Lat Salida,Lng Salida,Maps Salida\n";
+      let csvContent = "Empleado,ID,Fecha,Hora Entrada,Inicio Comida,Fin Comida,Hora Salida,Lat Entrada,Lng Entrada,Maps Entrada,Lat Inicio Comida,Lng Inicio Comida,Lat Fin Comida,Lng Fin Comida,Lat Salida,Lng Salida,Maps Salida\n";
       registros.forEach(r => {
-        const fecha = r.fecha || (r.entrada ? fechaLocalISO(r.entrada.hora) : (r.salida ? fechaLocalISO(r.salida.hora) : ""));
+        const fecha = r.fecha || (r.entrada ? fechaLocalISO(r.entrada.hora) : (r.salida ? fechaLocalISO(r.salida.hora) : (r.inicioComida ? fechaLocalISO(r.inicioComida.hora) : "")));
         const horaE = r.entrada ? new Date(r.entrada.hora).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }) : "Sin registro";
+        const horaIC = r.inicioComida ? new Date(r.inicioComida.hora).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }) : "Sin registro";
+        const horaFC = r.finComida ? new Date(r.finComida.hora).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }) : "Sin registro";
         const horaS = r.salida ? new Date(r.salida.hora).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }) : "Sin registro";
         const latE = r.entrada && r.entrada.ubicacion ? r.entrada.ubicacion.lat : "";
         const lngE = r.entrada && r.entrada.ubicacion ? r.entrada.ubicacion.lng : "";
+        const latIC = r.inicioComida && r.inicioComida.ubicacion ? r.inicioComida.ubicacion.lat : "";
+        const lngIC = r.inicioComida && r.inicioComida.ubicacion ? r.inicioComida.ubicacion.lng : "";
+        const latFC = r.finComida && r.finComida.ubicacion ? r.finComida.ubicacion.lat : "";
+        const lngFC = r.finComida && r.finComida.ubicacion ? r.finComida.ubicacion.lng : "";
         const latS = r.salida && r.salida.ubicacion ? r.salida.ubicacion.lat : "";
         const lngS = r.salida && r.salida.ubicacion ? r.salida.ubicacion.lng : "";
         const mapsE = (latE && lngE) ? `https://www.google.com/maps?q=${latE},${lngE}` : "";
         const mapsS = (latS && lngS) ? `https://www.google.com/maps?q=${latS},${lngS}` : "";
-        csvContent += `"${r.name}","${getRegEmployeeId(r)}","${fecha}","${horaE}","${horaS}","${latE}","${lngE}","${mapsE}","${latS}","${lngS}","${mapsS}"\n`;
+        csvContent += `"${r.name}","${getRegEmployeeId(r)}","${fecha}","${horaE}","${horaIC}","${horaFC}","${horaS}","${latE}","${lngE}","${mapsE}","${latIC}","${lngIC}","${latFC}","${lngFC}","${latS}","${lngS}","${mapsS}"\n`;
       });
       const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement("a");
